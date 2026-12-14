@@ -86,6 +86,13 @@
       box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
       transition: background 0.08s ease, color 0.08s ease;
     }
+    .tts-word-span {
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tts-word-span:hover {
+      background-color: rgba(16, 185, 129, 0.22);
+    }
     body.tts-interactive-reading .subpage-panel.active :is(h1, h2, h3, p, li, .grid > div) {
       cursor: pointer;
     }
@@ -286,17 +293,17 @@
             </button>
           </div>
 
-          <div class="p-4 rounded-2xl bg-obsidian border border-borderDark space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-slate-200">Seleziona una o più lezioni per il quiz:</span>
-              <div class="flex items-center gap-2 text-[11px]">
-                <button type="button" onclick="selectAllQuizLessons()" class="text-emerald-400 hover:text-emerald-300 font-medium">Tutte</button>
-                <span class="text-slate-600">•</span>
-                <button type="button" onclick="clearAllQuizLessons()" class="text-slate-400 hover:text-white font-medium">Deseleziona</button>
+          <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
+            <label for="elevenlabs-apikey-input" class="text-xs font-semibold text-slate-200">ElevenLabs API Key (Lettore Vocale AI)</label>
+            <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+            <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+              <span>Stato: <strong id="modal-eleven-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="removeElevenLabsApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
+                <button id="save-eleven-btn" type="button" onclick="saveElevenLabsApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                  Salva chiave
+                </button>
               </div>
-            </div>
-            <div id="quiz-lesson-chips" class="flex flex-wrap gap-1.5">
-              <!-- Popolato via JS -->
             </div>
           </div>
 
@@ -749,6 +756,13 @@
       return Boolean(getPortalData(PORTAL_KEYS.elevenApiKey));
     }
 
+    function showOpenTabButton() {
+      const btnD = document.getElementById('tts-open-tab-btn');
+      const btnM = document.getElementById('tts-mobile-open-tab-btn');
+      if (btnD) btnD.classList.remove('hidden');
+      if (btnM) btnM.classList.remove('hidden');
+    }
+
     function openStandaloneTabForAudio() {
       try {
         const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -787,9 +801,9 @@
       const otherVoices = availableVoices.filter((v) => !v.lang || !v.lang.toLowerCase().startsWith('it'));
       const sortedLocal = [...italianVoices, ...otherVoices];
 
-      html += '<optgroup label="Voci Locali (Browser)">';
-      html += '<option value="">Voce auto (Italiano)</option>';
-      validValues.push('');
+      html += '<optgroup label="Voci Locali e Google TTS">';
+      html += '<option value="google:it">Google TTS</option>';
+      validValues.push('google:it');
       sortedLocal.forEach((v) => {
         const val = `local:${v.name}`;
         validValues.push(val);
@@ -812,9 +826,13 @@
         desktopSel.value = defaultEleven;
         mobileSel.value = defaultEleven;
         setPortalData(PORTAL_KEYS.ttsVoice, defaultEleven);
+      } else if (italianVoices.length > 0) {
+        const defaultLocal = `local:${italianVoices[0].name}`;
+        desktopSel.value = defaultLocal;
+        mobileSel.value = defaultLocal;
       } else {
-        desktopSel.value = '';
-        mobileSel.value = '';
+        desktopSel.value = 'google:it';
+        mobileSel.value = 'google:it';
       }
     }
 
@@ -829,7 +847,6 @@
       if (isTtsSpeaking || isTtsPaused) {
         const resumeIdx = ttsCurrentBlockIdx;
         stopElevenLabsPlayback();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         isTtsSpeaking = true;
         isTtsPaused = false;
         ttsPlaySessionId++;
@@ -849,6 +866,9 @@
       if (elevenAudioEl && !elevenAudioEl.paused) {
         elevenAudioEl.playbackRate = parseFloat(chosen || '1');
       }
+      if (browserFallbackAudioEl && !browserFallbackAudioEl.paused) {
+        browserFallbackAudioEl.playbackRate = parseFloat(chosen || '1');
+      }
     }
 
     function restoreHighlightedElement() {
@@ -862,7 +882,155 @@
       activeOriginalHtml = null;
     }
 
+    function computeWordSpokenDurationsMs(wordRanges, rate) {
+      const safeRate = Math.max(0.5, Number(rate) || 1);
+      return wordRanges.map((w) => {
+        const rawText = (w.span.textContent || '').trim();
+        const letterCount = rawText.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]/g, '').length || rawText.length || 1;
+        let baseMs = Math.max(135, Math.min(620, letterCount * 52));
+        if (/[.!?…]$/.test(rawText)) {
+          baseMs += 260;
+        } else if (/[,;:]$/.test(rawText)) {
+          baseMs += 130;
+        }
+        return Math.max(80, Math.round(baseMs / safeRate));
+      });
+    }
+
+    // Calcola pesi proporzionali per allineare le parole alla durata reale del flusso audio TTS Google
+    function computeWordWeights(wordRanges) {
+      return wordRanges.map((w) => {
+        const rawText = (w.span.textContent || '').trim();
+        const letterCount = rawText.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]/g, '').length || rawText.length || 1;
+        let weight = Math.max(2.2, Math.min(11.0, letterCount * 0.92));
+        if (/[.!?…]$/.test(rawText)) {
+          weight += 4.2;
+        } else if (/[,;:]$/.test(rawText)) {
+          weight += 2.1;
+        }
+        return weight;
+      });
+    }
+
+    function startWordSequenceTimer(wordRanges, startWordIdx, rate, sessionId, onComplete = null, audioController = null, getProgressRatio = null) {
+      if (browserFallbackTimer) {
+        clearTimeout(browserFallbackTimer);
+        browserFallbackTimer = null;
+      }
+      if (!wordRanges || !wordRanges.length) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+
+      const durations = computeWordSpokenDurationsMs(wordRanges, rate);
+      const weights = computeWordWeights(wordRanges);
+      const sliceWeights = weights.slice(startWordIdx);
+      const totalSliceWeight = sliceWeights.reduce((acc, val) => acc + val, 0) || 1;
+      const cumulativeRatios = [];
+      let runningWeight = 0;
+      for (let i = 0; i < sliceWeights.length; i++) {
+        runningWeight += sliceWeights[i];
+        cumulativeRatios.push(runningWeight / totalSliceWeight);
+      }
+
+      let cursor = Math.max(0, Math.min(wordRanges.length - 1, startWordIdx));
+
+      const applyHighlight = (idx) => {
+        wordRanges.forEach((w, i) => {
+          if (i === idx) w.span.classList.add('tts-word-highlight');
+          else w.span.classList.remove('tts-word-highlight');
+        });
+      };
+
+      applyHighlight(cursor);
+
+      const scheduleStep = () => {
+        if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+        if (cursor >= wordRanges.length - 1) {
+          browserFallbackTimer = null;
+          if (typeof onComplete === 'function') onComplete();
+          return;
+        }
+
+        const curRate = parseFloat(document.getElementById('tts-rate-select')?.value || String(rate)) || rate;
+        const nextDurations = computeWordSpokenDurationsMs(wordRanges, curRate);
+        const estimatedWordMs = Math.round((nextDurations[cursor] || 240) * 1.28);
+        let delayMs = estimatedWordMs;
+
+        // Se disponibile il progresso reale dell'audio Google TTS, calibra il ritardo evitando salti troppo bruschi
+        if (typeof getProgressRatio === 'function') {
+          const progress = getProgressRatio();
+          const sliceIdx = Math.max(0, Math.min(cumulativeRatios.length - 1, cursor - startWordIdx));
+          const targetEndRatio = cumulativeRatios[sliceIdx];
+          if (progress && progress.totalMs > 0 && typeof targetEndRatio === 'number') {
+            const targetEndMs = targetEndRatio * progress.totalMs;
+            const remainingMs = targetEndMs - progress.elapsedMs;
+            if (remainingMs > 120) {
+              delayMs = Math.max(140, Math.min(2600, Math.round(remainingMs)));
+            } else {
+              // Mantieni un passo naturale anche se il progresso stimato è avanti rispetto alla voce
+              delayMs = Math.max(140, Math.min(estimatedWordMs, 650));
+            }
+          }
+        }
+
+        browserFallbackTimer = setTimeout(() => {
+          if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+          if (isTtsPaused || (audioController && audioController.paused)) {
+            browserFallbackTimer = setTimeout(function retryPaused() {
+              if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+              if (isTtsPaused || (audioController && audioController.paused)) {
+                browserFallbackTimer = setTimeout(retryPaused, 90);
+                return;
+              }
+              scheduleStep();
+            }, 90);
+            return;
+          }
+
+          cursor++;
+          if (cursor >= wordRanges.length) {
+            browserFallbackTimer = null;
+            if (typeof onComplete === 'function') onComplete();
+            return;
+          }
+          applyHighlight(cursor);
+          scheduleStep();
+        }, delayMs);
+      };
+
+      scheduleStep();
+    }
+
     function prepareElementWordSpans(el) {
+      // Riutilizza gli .tts-word-span esistenti senza ricostruire il DOM se il blocco è già attivo
+      if (activeHighlightedEl === el) {
+        const existingSpans = Array.from(el.querySelectorAll('.tts-word-span'));
+        if (existingSpans.length > 0) {
+          existingSpans.forEach((span, i) => {
+            span.classList.remove('tts-word-highlight');
+            span.dataset.wordIdx = String(i);
+          });
+          let cursorOffset = 0;
+          const wordRanges = existingSpans.map((span) => {
+            const len = span.textContent.length;
+            const entry = {
+              start: cursorOffset,
+              end: cursorOffset + len,
+              spokenStart: cursorOffset,
+              spokenEnd: cursorOffset + len,
+              span
+            };
+            cursorOffset += len + 1;
+            return entry;
+          });
+          return {
+            spokenText: existingSpans.map((span) => span.textContent).join(' '),
+            wordRanges
+          };
+        }
+      }
+
       restoreHighlightedElement();
       activeHighlightedEl = el;
       activeOriginalHtml = el.innerHTML;
@@ -879,6 +1047,7 @@
 
       const wordRanges = [];
       let cursorOffset = 0;
+      let spokenCursor = 0;
 
       textNodes.forEach((node) => {
         const raw = node.nodeValue;
@@ -892,29 +1061,78 @@
             cursorOffset += token.length;
           } else {
             const span = document.createElement('span');
+            span.className = 'tts-word-span';
+            span.dataset.wordIdx = String(wordRanges.length);
             span.textContent = token;
             fragment.appendChild(span);
+            const spokenLen = token.length;
             wordRanges.push({
               start: cursorOffset,
               end: cursorOffset + token.length,
+              spokenStart: spokenCursor,
+              spokenEnd: spokenCursor + spokenLen,
               span
             });
             cursorOffset += token.length;
+            spokenCursor += spokenLen + 1;
           }
         });
 
         node.parentNode.replaceChild(fragment, node);
       });
 
-      const spokenText = wordRanges.map((w) => w.span.textContent).join(' ');
-      let runningPos = 0;
-      wordRanges.forEach((w) => {
-        w.spokenStart = runningPos;
-        w.spokenEnd = runningPos + w.span.textContent.length;
-        runningPos = w.spokenEnd + 1;
-      });
+      return {
+        spokenText: wordRanges.map((w) => w.span.textContent).join(' '),
+        wordRanges
+      };
+    }
 
-      return { spokenText, wordRanges };
+    function getClickedWordIndexInBlock(blockEl, clickEvent) {
+      const directSpan = clickEvent.target.closest ? clickEvent.target.closest('.tts-word-span') : null;
+      if (directSpan && blockEl.contains(directSpan) && directSpan.dataset.wordIdx !== undefined) {
+        const parsed = parseInt(directSpan.dataset.wordIdx, 10);
+        if (!Number.isNaN(parsed) && parsed >= 0) return parsed;
+      }
+
+      let range = null;
+      if (document.caretRangeFromPoint) {
+        range = document.caretRangeFromPoint(clickEvent.clientX, clickEvent.clientY);
+      } else if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(clickEvent.clientX, clickEvent.clientY);
+        if (pos) {
+          range = document.createRange();
+          range.setStart(pos.offsetNode, pos.offset);
+        }
+      }
+
+      if (!range || !blockEl.contains(range.startContainer)) return 0;
+
+      const walker = document.createTreeWalker(blockEl, NodeFilter.SHOW_TEXT, null);
+      let node;
+      let wordCounter = 0;
+
+      while ((node = walker.nextNode())) {
+        const text = node.nodeValue || '';
+        if (!text.trim()) continue;
+        const tokens = text.split(/(\s+)/);
+        let localCursor = 0;
+
+        for (const tok of tokens) {
+          if (!tok) continue;
+          if (/^\s+$/.test(tok)) {
+            localCursor += tok.length;
+          } else {
+            const tokEnd = localCursor + tok.length;
+            if (node === range.startContainer && range.startOffset <= tokEnd) {
+              return wordCounter;
+            }
+            wordCounter++;
+            localCursor = tokEnd;
+          }
+        }
+      }
+
+      return 0;
     }
 
     function highlightWordAtCharIndex(wordRanges, charIndex) {
@@ -963,6 +1181,7 @@
 
     function stopElevenLabsPlayback() {
       if (elevenWordTimer) {
+        clearTimeout(elevenWordTimer);
         clearInterval(elevenWordTimer);
         elevenWordTimer = null;
       }
@@ -981,6 +1200,7 @@
       elevenPrefetchedBlockIdx = -1;
 
       if (browserFallbackTimer) {
+        clearTimeout(browserFallbackTimer);
         clearInterval(browserFallbackTimer);
         browserFallbackTimer = null;
       }
@@ -1009,81 +1229,166 @@
       return chunks;
     }
 
-    function speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate) {
-      const chunks = splitTextIntoChunks(cleanSpeechText, 180);
-      let chunkIndex = 0;
+    function speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, lang = 'it', startWordIdx = 0) {
+      const safeStartIdx = Math.max(0, Math.min(Math.max(0, wordRanges.length - 1), startWordIdx));
+      const sliceRanges = wordRanges.slice(safeStartIdx);
+      const textToSpeak = sliceRanges.length > 0
+        ? sanitizeTextForSpeech(sliceRanges.map((w) => w.span.textContent).join(' '))
+        : cleanSpeechText;
+      const chunks = splitTextIntoChunks(textToSpeak || cleanSpeechText, 180);
+      const totalChars = Math.max(1, chunks.reduce((sum, c) => sum + c.length, 0));
+      const chunkCharPrefix = [];
+      let accChars = 0;
+      for (const c of chunks) {
+        chunkCharPrefix.push(accChars);
+        accChars += c.length + 1;
+      }
 
+      let chunkIndex = 0;
+      let audioFinished = false;
+      let wordSequenceFinished = false;
+      let sequenceStarted = false;
+      let chunkStartPerfMs = 0;
+      let estimatedTotalMs = Math.max(600, (totalChars * 92) / Math.max(0.5, rate));
+
+      const estimateChunkDurationMs = (chunkStr, curRate) => {
+        const letters = (chunkStr || '').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]/g, '').length || (chunkStr || '').length || 1;
+        const pauses = ((chunkStr || '').match(/[.!?;:…]/g) || []).length * 280;
+        return Math.max(350, Math.round((letters * 88 + pauses) / Math.max(0.5, curRate)));
+      };
+
+      const getSliceProgress = () => {
+        const curRate = parseFloat(document.getElementById('tts-rate-select')?.value || String(rate)) || rate;
+        let completedMs = 0;
+        for (let i = 0; i < Math.min(chunkIndex, chunks.length); i++) {
+          completedMs += estimateChunkDurationMs(chunks[i], curRate);
+        }
+
+        let currentChunkElapsedMs = 0;
+        let currentChunkTotalMs = estimateChunkDurationMs(chunks[Math.min(chunkIndex, chunks.length - 1)] || '', curRate);
+
+        if (browserFallbackAudioEl && Number.isFinite(browserFallbackAudioEl.duration) && browserFallbackAudioEl.duration > 0) {
+          currentChunkTotalMs = (browserFallbackAudioEl.duration * 1000) / curRate;
+          currentChunkElapsedMs = (browserFallbackAudioEl.currentTime * 1000) / curRate;
+        } else if (chunkStartPerfMs > 0) {
+          currentChunkElapsedMs = Math.max(0, performance.now() - chunkStartPerfMs);
+        }
+
+        const totalAllChunksMs = chunks.reduce((sum, c, i) => {
+          if (i === chunkIndex && browserFallbackAudioEl && Number.isFinite(browserFallbackAudioEl.duration) && browserFallbackAudioEl.duration > 0) {
+            return sum + (browserFallbackAudioEl.duration * 1000) / curRate;
+          }
+          return sum + estimateChunkDurationMs(c, curRate);
+        }, 0);
+
+        const blendedTotalMs = Math.max(estimatedTotalMs, totalAllChunksMs);
+        const blendedElapsedMs = Math.min(blendedTotalMs, completedMs + currentChunkElapsedMs);
+
+        return {
+          elapsedMs: blendedElapsedMs,
+          totalMs: blendedTotalMs
+        };
+      };
+
+      const advanceIfReady = () => {
+        if (sessionId !== ttsPlaySessionId || !isTtsSpeaking || isTtsPaused) return;
+        if (audioFinished && wordSequenceFinished) {
+          speakBlockAt(idx + 1, sessionId);
+        }
+      };
+
+      const ensureSequenceStarted = () => {
+        if (sequenceStarted || sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+        sequenceStarted = true;
+        startWordSequenceTimer(
+          wordRanges,
+          safeStartIdx,
+          rate,
+          sessionId,
+          () => {
+            wordSequenceFinished = true;
+            advanceIfReady();
+          },
+          { get paused() { return Boolean(browserFallbackAudioEl && browserFallbackAudioEl.paused); } },
+          getSliceProgress
+        );
+      };
+
+      // Evidenzia subito la parola iniziale e avvia la sequenza appena parte il chunk
       if (wordRanges.length > 0) {
-        wordRanges[0].span.classList.add('tts-word-highlight');
+        wordRanges.forEach((w, i) => {
+          if (i === safeStartIdx) w.span.classList.add('tts-word-highlight');
+          else w.span.classList.remove('tts-word-highlight');
+        });
       }
 
       const playNextChunk = () => {
         if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
         if (chunkIndex >= chunks.length) {
-          if (isTtsSpeaking && !isTtsPaused) {
-            speakBlockAt(idx + 1, sessionId);
-          }
+          audioFinished = true;
+          ensureSequenceStarted();
+          wordSequenceFinished = true;
+          advanceIfReady();
           return;
         }
 
         const chunkText = chunks[chunkIndex];
-        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=it&q=${encodeURIComponent(chunkText)}`;
+        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(chunkText)}`;
 
-        browserFallbackAudioEl = new Audio(ttsUrl);
-        browserFallbackAudioEl.playbackRate = rate;
+        const currentAudio = new Audio(ttsUrl);
+        browserFallbackAudioEl = currentAudio;
+        const activeRate = parseFloat(document.getElementById('tts-rate-select')?.value || String(rate)) || rate;
+        currentAudio.playbackRate = activeRate;
+        chunkStartPerfMs = performance.now();
+        estimatedTotalMs = chunks.reduce((s, c) => s + estimateChunkDurationMs(c, activeRate), 0);
 
-        const wordsPerChunk = Math.max(1, Math.floor(wordRanges.length / chunks.length));
-        const startWordIdx = Math.min(wordRanges.length - 1, chunkIndex * wordsPerChunk);
-        const endWordIdx = chunkIndex === chunks.length - 1
-          ? wordRanges.length - 1
-          : Math.min(wordRanges.length - 1, (chunkIndex + 1) * wordsPerChunk - 1);
-
-        let curWord = startWordIdx;
-        if (wordRanges[curWord]) {
-          wordRanges.forEach((w, i) => {
-            if (i === curWord) w.span.classList.add('tts-word-highlight');
-            else w.span.classList.remove('tts-word-highlight');
-          });
-        }
-
-        if (browserFallbackTimer) clearInterval(browserFallbackTimer);
-        const stepMs = Math.max(120, Math.round(310 / rate));
-        browserFallbackTimer = setInterval(() => {
-          if (!browserFallbackAudioEl || browserFallbackAudioEl.paused || !isTtsSpeaking) return;
-          if (curWord < endWordIdx) {
-            curWord++;
-            wordRanges.forEach((w, i) => {
-              if (i === curWord) w.span.classList.add('tts-word-highlight');
-              else w.span.classList.remove('tts-word-highlight');
-            });
+        currentAudio.onloadedmetadata = () => {
+          if (sessionId !== ttsPlaySessionId || browserFallbackAudioEl !== currentAudio) return;
+          if (Number.isFinite(currentAudio.duration) && currentAudio.duration > 0) {
+            const r = parseFloat(document.getElementById('tts-rate-select')?.value || String(rate)) || rate;
+            const remainingChunksMs = chunks
+              .slice(chunkIndex + 1)
+              .reduce((sum, c) => sum + estimateChunkDurationMs(c, r), 0);
+            const completedChunksMs = chunks
+              .slice(0, chunkIndex)
+              .reduce((sum, c) => sum + estimateChunkDurationMs(c, r), 0);
+            estimatedTotalMs = completedChunksMs + (currentAudio.duration * 1000) / r + remainingChunksMs;
           }
-        }, stepMs);
+        };
 
-        browserFallbackAudioEl.onended = () => {
-          if (browserFallbackTimer) {
-            clearInterval(browserFallbackTimer);
-            browserFallbackTimer = null;
-          }
+        currentAudio.onplaying = () => {
+          if (sessionId !== ttsPlaySessionId || browserFallbackAudioEl !== currentAudio) return;
+          chunkStartPerfMs = performance.now();
+          ensureSequenceStarted();
+        };
+
+        currentAudio.onended = () => {
+          if (sessionId !== ttsPlaySessionId || browserFallbackAudioEl !== currentAudio) return;
           chunkIndex++;
           playNextChunk();
         };
 
-        browserFallbackAudioEl.onerror = () => {
+        currentAudio.onerror = () => {
           if (browserFallbackTimer) {
-            clearInterval(browserFallbackTimer);
+            clearTimeout(browserFallbackTimer);
             browserFallbackTimer = null;
           }
-          if (sessionId !== ttsPlaySessionId) return;
+          if (sessionId !== ttsPlaySessionId || browserFallbackAudioEl !== currentAudio) return;
           showApiKeyPopup('warning', 'Audio non avviabile', 'Seleziona una voce ElevenLabs AI dal menu per la lettura vocale.');
           stopLessonAudio();
         };
 
-        browserFallbackAudioEl.play().catch(() => {
+        currentAudio.play().then(() => {
+          if (sessionId === ttsPlaySessionId && browserFallbackAudioEl === currentAudio) {
+            chunkStartPerfMs = performance.now();
+            ensureSequenceStarted();
+          }
+        }).catch(() => {
           if (browserFallbackTimer) {
-            clearInterval(browserFallbackTimer);
+            clearTimeout(browserFallbackTimer);
             browserFallbackTimer = null;
           }
-          if (sessionId !== ttsPlaySessionId) return;
+          if (sessionId !== ttsPlaySessionId || browserFallbackAudioEl !== currentAudio) return;
           showApiKeyPopup('warning', 'Audio bloccato', 'Consenti la riproduzione audio nel browser oppure usa una voce ElevenLabs AI.');
           stopLessonAudio();
         });
@@ -1125,10 +1430,11 @@
       return await res.blob();
     }
 
-    async function speakBlockWithElevenLabs(block, idx, sessionId, voiceId, spokenText, wordRanges, rate) {
+    async function speakBlockWithElevenLabs(block, idx, sessionId, voiceId, spokenText, wordRanges, rate, startWordIdx = 0) {
       try {
+        const safeStartIdx = Math.max(0, Math.min(Math.max(0, wordRanges.length - 1), startWordIdx));
         let audioBlob;
-        if (elevenPrefetchedBlobPromise && elevenPrefetchedBlockIdx === idx) {
+        if (elevenPrefetchedBlobPromise && elevenPrefetchedBlockIdx === idx && safeStartIdx === 0) {
           audioBlob = await elevenPrefetchedBlobPromise;
         } else {
           audioBlob = await fetchElevenLabsAudioBlob(spokenText, voiceId);
@@ -1138,7 +1444,7 @@
 
         const nextIdx = idx + 1;
         if (nextIdx < ttsBlocks.length) {
-          const nextCleanText = (ttsBlocks[nextIdx].el.innerText || '').replace(/\s+/g, ' ').trim();
+          const nextCleanText = sanitizeTextForSpeech((ttsBlocks[nextIdx].el.innerText || '').replace(/\s+/g, ' ').trim());
           if (nextCleanText.length >= 3) {
             elevenPrefetchedBlockIdx = nextIdx;
             elevenPrefetchedBlobPromise = fetchElevenLabsAudioBlob(nextCleanText, voiceId).catch(() => null);
@@ -1152,40 +1458,36 @@
         elevenAudioEl = new Audio(elevenActiveBlobUrl);
         elevenAudioEl.playbackRate = rate;
 
-        if (wordRanges.length > 0) {
-          wordRanges[0].span.classList.add('tts-word-highlight');
-        }
+        let audioFinished = false;
+        let wordSequenceFinished = false;
 
-        elevenAudioEl.onloadedmetadata = () => {
-          const durationMs = (elevenAudioEl.duration || 2) * 1000;
-          const stepMs = Math.max(80, Math.round(durationMs / Math.max(1, wordRanges.length)));
-          let wIdx = 0;
-          elevenWordTimer = setInterval(() => {
-            if (!elevenAudioEl || elevenAudioEl.paused || !isTtsSpeaking) return;
-            wIdx++;
-            if (wIdx < wordRanges.length) {
-              wordRanges.forEach((w, i) => {
-                if (i === wIdx) w.span.classList.add('tts-word-highlight');
-                else w.span.classList.remove('tts-word-highlight');
-              });
-            }
-          }, stepMs);
-        };
-
-        elevenAudioEl.onended = () => {
-          if (elevenWordTimer) {
-            clearInterval(elevenWordTimer);
-            elevenWordTimer = null;
-          }
-          if (sessionId !== ttsPlaySessionId) return;
-          if (isTtsSpeaking && !isTtsPaused) {
+        const advanceIfReady = () => {
+          if (sessionId !== ttsPlaySessionId || !isTtsSpeaking || isTtsPaused) return;
+          if (audioFinished && wordSequenceFinished) {
             speakBlockAt(idx + 1, sessionId);
           }
         };
 
+        startWordSequenceTimer(
+          wordRanges,
+          safeStartIdx,
+          rate,
+          sessionId,
+          () => {
+            wordSequenceFinished = true;
+            advanceIfReady();
+          },
+          { get paused() { return Boolean(elevenAudioEl && elevenAudioEl.paused); } }
+        );
+
+        elevenAudioEl.onended = () => {
+          audioFinished = true;
+          advanceIfReady();
+        };
+
         elevenAudioEl.onerror = () => {
           if (elevenWordTimer) {
-            clearInterval(elevenWordTimer);
+            clearTimeout(elevenWordTimer);
             elevenWordTimer = null;
           }
           if (sessionId !== ttsPlaySessionId) return;
@@ -1210,7 +1512,7 @@
         .trim();
     }
 
-    function speakBlockAt(idx, sessionId) {
+    function speakBlockAt(idx, sessionId, startWordIdx = 0) {
       if (sessionId !== ttsPlaySessionId) return;
       if (idx >= ttsBlocks.length) {
         stopLessonAudio();
@@ -1220,10 +1522,14 @@
       ttsCurrentBlockIdx = idx;
       const block = ttsBlocks[idx];
       const { spokenText, wordRanges } = prepareElementWordSpans(block.el);
-      const cleanSpeechText = sanitizeTextForSpeech(spokenText);
+      const safeWordIdx = Math.max(0, Math.min(Math.max(0, wordRanges.length - 1), startWordIdx));
+      const speechSlice = wordRanges.length > 0
+        ? wordRanges.slice(safeWordIdx).map((w) => w.span.textContent).join(' ')
+        : spokenText;
+      const cleanSpeechText = sanitizeTextForSpeech(speechSlice);
 
       if (!cleanSpeechText) {
-        speakBlockAt(idx + 1, sessionId);
+        speakBlockAt(idx + 1, sessionId, 0);
         return;
       }
 
@@ -1235,21 +1541,38 @@
       const rate = parseFloat(rateSelect ? rateSelect.value : '1') || 1;
       const voiceSel = document.getElementById('tts-voice-select');
       const chosenVoiceVal = voiceSel ? voiceSel.value : '';
+      const targetLang = (block.el.closest('[lang]')?.getAttribute('lang') || document.documentElement.lang || 'it')
+        .toLowerCase()
+        .split('-')[0] || 'it';
 
       if (chosenVoiceVal.startsWith('eleven:') && isElevenLabsActive()) {
         const voiceId = chosenVoiceVal.slice('eleven:'.length);
-        speakBlockWithElevenLabs(block, idx, sessionId, voiceId, cleanSpeechText, wordRanges, rate);
+        speakBlockWithElevenLabs(block, idx, sessionId, voiceId, cleanSpeechText, wordRanges, rate, safeWordIdx);
+        return;
+      }
+
+      if (chosenVoiceVal.startsWith('google:')) {
+        const googleLang = chosenVoiceVal.slice('google:'.length) || targetLang;
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, googleLang, safeWordIdx);
         return;
       }
 
       if (!('speechSynthesis' in window)) {
-        showApiKeyPopup('warning', 'Sintesi vocale non disponibile', 'Il browser non supporta la voce locale. Inserisci una chiave ElevenLabs in AI API Keys.');
-        stopLessonAudio();
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
         return;
       }
 
       if (!availableVoices.length) {
         availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      const matchingLangVoices = availableVoices.filter(
+        (v) => v.lang && v.lang.toLowerCase().startsWith(targetLang)
+      );
+
+      if (availableVoices.length === 0 || (!chosenVoiceVal.startsWith('local:') && matchingLangVoices.length === 0)) {
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
+        return;
       }
 
       if (window.speechSynthesis.paused) {
@@ -1258,7 +1581,7 @@
 
       const utter = new SpeechSynthesisUtterance(cleanSpeechText);
       ttsUtterance = utter;
-      utter.lang = 'it-IT';
+      utter.lang = targetLang === 'it' ? 'it-IT' : targetLang;
       utter.rate = rate;
       utter.pitch = 1;
       utter.volume = 1;
@@ -1266,82 +1589,81 @@
       if (chosenVoiceVal.startsWith('local:')) {
         const localName = chosenVoiceVal.slice('local:'.length);
         const matched = availableVoices.find((v) => v.name === localName);
-        if (matched) utter.voice = matched;
+        if (matched) {
+          utter.voice = matched;
+        } else if (matchingLangVoices.length === 0) {
+          speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
+          return;
+        }
       } else {
-        const itVoice =
-          availableVoices.find((v) => v.lang && v.lang.toLowerCase() === 'it-it' && v.localService) ||
-          availableVoices.find((v) => v.lang && v.lang.toLowerCase() === 'it-it') ||
-          availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('it'));
-        if (itVoice) utter.voice = itVoice;
+        const preferredVoice =
+          matchingLangVoices.find((v) => v.localService) ||
+          matchingLangVoices[0];
+        if (preferredVoice) utter.voice = preferredVoice;
       }
 
-      let boundaryTriggered = false;
-      let fallbackTimer = null;
       let started = false;
+      let sequenceStarted = false;
+
+      const ensureLocalSequenceStarted = () => {
+        if (sequenceStarted || sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+        sequenceStarted = true;
+        startWordSequenceTimer(
+          wordRanges,
+          safeWordIdx,
+          rate,
+          sessionId,
+          null,
+          { get paused() { return Boolean(isTtsPaused || (window.speechSynthesis && window.speechSynthesis.paused)); } }
+        );
+      };
 
       if (wordRanges.length > 0) {
-        wordRanges[0].span.classList.add('tts-word-highlight');
+        wordRanges.forEach((w, i) => {
+          if (i === safeWordIdx) w.span.classList.add('tts-word-highlight');
+          else w.span.classList.remove('tts-word-highlight');
+        });
       }
 
       const startCheckTimer = setTimeout(() => {
         if (sessionId !== ttsPlaySessionId || started || !isTtsSpeaking) return;
-        if (utter.voice) {
-          try { window.speechSynthesis.cancel(); } catch {}
-          const fallbackUtter = new SpeechSynthesisUtterance(cleanSpeechText);
-          ttsUtterance = fallbackUtter;
-          fallbackUtter.lang = 'it-IT';
-          fallbackUtter.rate = rate;
-          fallbackUtter.onstart = utter.onstart;
-          fallbackUtter.onboundary = utter.onboundary;
-          fallbackUtter.onend = utter.onend;
-          fallbackUtter.onerror = () => {
-            if (sessionId !== ttsPlaySessionId) return;
-            speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
-          };
-          window.speechSynthesis.speak(fallbackUtter);
-        } else {
-          speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
-        }
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
       }, 900);
 
       utter.onstart = () => {
         started = true;
         clearTimeout(startCheckTimer);
-        let fallbackWordIdx = 0;
-        const msPerWord = Math.max(140, Math.round(330 / rate));
-        fallbackTimer = setInterval(() => {
-          if (boundaryTriggered || !isTtsSpeaking || isTtsPaused) return;
-          fallbackWordIdx++;
-          if (fallbackWordIdx < wordRanges.length) {
-            wordRanges.forEach((w, i) => {
-              if (i === fallbackWordIdx) w.span.classList.add('tts-word-highlight');
-              else w.span.classList.remove('tts-word-highlight');
-            });
-          }
-        }, msPerWord);
+        ensureLocalSequenceStarted();
       };
 
       utter.onboundary = (event) => {
         started = true;
         clearTimeout(startCheckTimer);
+        ensureLocalSequenceStarted();
         if (typeof event.charIndex === 'number') {
-          boundaryTriggered = true;
-          highlightWordAtCharIndex(wordRanges, event.charIndex);
+          const sliceOffset = wordRanges[safeWordIdx] ? wordRanges[safeWordIdx].spokenStart : 0;
+          highlightWordAtCharIndex(wordRanges, sliceOffset + event.charIndex);
         }
       };
 
       utter.onend = () => {
         clearTimeout(startCheckTimer);
-        if (fallbackTimer) clearInterval(fallbackTimer);
+        if (browserFallbackTimer) {
+          clearTimeout(browserFallbackTimer);
+          browserFallbackTimer = null;
+        }
         if (sessionId !== ttsPlaySessionId) return;
         if (isTtsSpeaking && !isTtsPaused) {
-          speakBlockAt(idx + 1, sessionId);
+          speakBlockAt(idx + 1, sessionId, 0);
         }
       };
 
       utter.onerror = (event) => {
         clearTimeout(startCheckTimer);
-        if (fallbackTimer) clearInterval(fallbackTimer);
+        if (browserFallbackTimer) {
+          clearTimeout(browserFallbackTimer);
+          browserFallbackTimer = null;
+        }
         if (sessionId !== ttsPlaySessionId) return;
         const errCode = event && event.error ? event.error : '';
         if (errCode === 'interrupted' || errCode === 'canceled') {
@@ -1357,12 +1679,12 @@
           retryUtter.onboundary = utter.onboundary;
           retryUtter.onerror = () => {
             if (sessionId !== ttsPlaySessionId) return;
-            speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+            speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
           };
           window.speechSynthesis.speak(retryUtter);
           return;
         }
-        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate, targetLang, safeWordIdx);
       };
 
       window.speechSynthesis.speak(utter);
@@ -1373,9 +1695,6 @@
       if (!ttsBlocks.length) return;
 
       stopElevenLabsPlayback();
-      if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-        window.speechSynthesis.cancel();
-      }
       isTtsSpeaking = true;
       isTtsPaused = false;
       ttsPlaySessionId++;
@@ -1416,7 +1735,7 @@
     function stopLessonAudio() {
       ttsPlaySessionId++;
       stopElevenLabsPlayback();
-      if ('speechSynthesis' in window) {
+      if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
         window.speechSynthesis.cancel();
       }
       isTtsSpeaking = false;
@@ -1466,24 +1785,34 @@
     }
 
     document.addEventListener('click', (e) => {
-      if (!isTtsSpeaking && !isTtsPaused) return;
       const activePanel = document.querySelector('.subpage-panel.active');
       if (!activePanel || !activePanel.contains(e.target)) return;
-      if (e.target.closest('button, a, input, select')) return;
+      if (e.target.closest('button, a, input, select, label')) return;
+
+      const clickedWordSpan = e.target.closest ? e.target.closest('.tts-word-span') : null;
+      if (!isTtsSpeaking && !isTtsPaused && !clickedWordSpan) return;
 
       const blocks = collectReadableBlocks();
       const clickedIdx = blocks.findIndex((b) => b.el === e.target || b.el.contains(e.target));
       if (clickedIdx !== -1) {
+        const wordIdx = clickedWordSpan && clickedWordSpan.dataset.wordIdx !== undefined
+          ? (parseInt(clickedWordSpan.dataset.wordIdx, 10) || 0)
+          : getClickedWordIndexInBlock(blocks[clickedIdx].el, e);
+        try {
+          if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+          }
+        } catch {}
         ttsBlocks = blocks;
         stopElevenLabsPlayback();
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
         isTtsSpeaking = true;
         isTtsPaused = false;
-        ttsPlaySessionId++;
+        const nextSessionId = ++ttsPlaySessionId;
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
         updateTtsUi();
-        speakBlockAt(clickedIdx, ttsPlaySessionId);
+        speakBlockAt(clickedIdx, nextSessionId, wordIdx);
       }
     });
 
