@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allenamento Test CEFR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Header / Hero con Navigazione Rapida -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 text-white border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 text-xs font-semibold tracking-wide uppercase mb-3">
+                        <span>Ripasso Rapido</span>
+                        <span>•</span>
+                        <span>Livelli A2 – C2 / Test CLA</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 text-slate-50">
+                        Allenamento Test CEFR
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Consulta lo <strong class="text-white">schema completo dei tempi verbali</strong> o allenati con la <strong class="text-white">simulazione adattiva</strong> mirata sui tuoi punti deboli.
+                    </p>
+                </div>
+
+                <!-- Switch Vista Principale -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="btn-view-schema" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-950/60 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>Riepilogo Tempi</span>
+                    </button>
+                    <button type="button" id="btn-view-quiz" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        <span>Simulazione Quiz</span>
+                        <span id="header-score-badge" class="ml-1 px-2 py-0.5 rounded-md bg-slate-800 text-xs font-mono text-indigo-300">0/0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: SCHEMA RIEPILOGATIVO TEMPI VERBALI                           -->
+    <!-- ===================================================================== -->
+    <div id="schema-view">
+        <!-- Barra Filtri e Ricerca Sticky -->
+        <nav class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div class="flex flex-wrap gap-2" id="filter-buttons">
+                    <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm shadow-indigo-950">
+                        Tutti (12)
+                    </button>
+                    <button type="button" data-filter="present" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                        Presente
+                    </button>
+                    <button type="button" data-filter="past" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                        Passato
+                    </button>
+                    <button type="button" data-filter="future" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                        Futuro
+                    </button>
+                    <button type="button" data-filter="traps" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-950/60 text-amber-300 border border-amber-800/60 hover:bg-amber-900/60">
+                        Regole Salva-Errore
+                    </button>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Cerca parola chiave (es. since, by)..." 
+                        class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-900"
+                    >
+                    <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenuto Principale Schema -->
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+            <!-- SEZIONE 1: PRESENTE -->
+            <section class="tense-section space-y-5" data-category="present">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                    <span class="w-3 h-8 rounded-full bg-emerald-500"></span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">1. Tempi del Presente</h2>
+                        <p class="text-sm text-slate-400">Abitudini, azioni in corso e collegamenti tra passato e presente</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Present Simple</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                Sogg. + forma base <span class="text-emerald-400 font-semibold">(-s alla 3ª sing.)</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Si usa per <strong class="text-white">abitudini</strong>, routine quotidiane, fatti sempre veri e <strong class="text-white">orari fissi</strong> (treni, aerei, lezioni).
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">always</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">usually</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">every day</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">on Mondays</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-sm text-slate-200 italic">
+                                "The train <strong class="text-emerald-300 not-italic">leaves</strong> at 8:30 every morning."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Present Continuous</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                am / is / are + <span class="text-emerald-400 font-semibold">verbo -ing</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Si usa per azioni in corso <strong class="text-white">proprio adesso</strong>, situazioni temporanee e <strong class="text-white">piani futuri già organizzati</strong>.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">now</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">at the moment</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">these days</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">tonight</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-sm text-slate-200 italic">
+                                "I <strong class="text-emerald-300 not-italic">am studying</strong> English for tomorrow's test."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Present Perfect Simple</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                have / has + <span class="text-emerald-400 font-semibold">participio passato</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azioni passate in un <strong class="text-white">tempo non specificato</strong>, esperienze di vita, azioni appena concluse con focus sul <strong class="text-white">risultato</strong>.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">ever / never</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">already / yet</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">just</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">so far</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-sm text-slate-200 italic">
+                                "I <strong class="text-emerald-300 not-italic">have already finished</strong> my homework."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Present Perfect Continuous</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                have / has been + <span class="text-emerald-400 font-semibold">verbo -ing</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azioni iniziate nel passato che continuano nel presente (focus sulla <strong class="text-white">durata</strong>) o appena finite con <strong class="text-white">prove visibili ora</strong>.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">for / since</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">all morning</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">all day</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">how long</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-sm text-slate-200 italic">
+                                "My hands are dirty because I <strong class="text-emerald-300 not-italic">have been repairing</strong> my bike."
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SEZIONE 2: PASSATO -->
+            <section class="tense-section space-y-5" data-category="past">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                    <span class="w-3 h-8 rounded-full bg-sky-500"></span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">2. Tempi del Passato</h2>
+                        <p class="text-sm text-slate-400">Azioni concluse, azioni interrotte e il "passato del passato"</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Past Simple</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                Sogg. + <span class="text-sky-400 font-semibold">-ed (o 2ª colonna)</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azioni iniziate e <strong class="text-white">completamente concluse</strong> in un momento preciso del passato.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">yesterday</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">last week</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">in 2020</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">... ago</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-950/30 border border-sky-800/40 text-sm text-slate-200 italic">
+                                "We <strong class="text-sky-300 not-italic">moved</strong> to Cagliari three years ago."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Past Continuous</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                was / were + <span class="text-sky-400 font-semibold">verbo -ing</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azione in corso in un momento preciso del passato, spesso <strong class="text-white">interrotta</strong> da un'azione breve al <em>Past Simple</em>.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">while</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">as</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">at 8 pm yesterday</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-950/30 border border-sky-800/40 text-sm text-slate-200 italic">
+                                "I <strong class="text-sky-300 not-italic">was cooking</strong> dinner when the phone <strong class="text-sky-300 not-italic">rang</strong>."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Past Perfect Simple</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                had + <span class="text-sky-400 font-semibold">participio passato</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Il <strong class="text-white">"passato del passato"</strong>: un'azione avvenuta prima di un altro evento già nel passato.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by the time</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">before / after</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">already</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-950/30 border border-sky-800/40 text-sm text-slate-200 italic">
+                                "When we arrived at the stadium, the match <strong class="text-sky-300 not-italic">had already started</strong>."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Past Perfect Continuous</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                had been + <span class="text-sky-400 font-semibold">verbo -ing</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azione durata per un certo periodo <strong class="text-white">prima</strong> di un momento o di un evento passato.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">for / since</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">before</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">all day (al passato)</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-950/30 border border-sky-800/40 text-sm text-slate-200 italic">
+                                "We <strong class="text-sky-300 not-italic">had been waiting</strong> for forty minutes before the bus arrived."
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SEZIONE 3: FUTURO -->
+            <section class="tense-section space-y-5" data-category="future">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                    <span class="w-3 h-8 rounded-full bg-purple-500"></span>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">3. Tempi del Futuro</h2>
+                        <p class="text-sm text-slate-400">Decisioni spontanee, intenzioni, azioni in corso e scadenze future</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Future with <em>will</em></h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                will + <span class="text-purple-400 font-semibold">forma base</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                <strong class="text-white">Decisioni prese sul momento</strong>, promesse, offerte di aiuto e previsioni basate su opinioni personali.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">I think</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">probably</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">I promise</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">I'm sure</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-sm text-slate-200 italic">
+                                "It's cold in here. I <strong class="text-purple-300 not-italic">will close</strong> the window."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Be going to</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                am / is / are going to + <span class="text-purple-400 font-semibold">base</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                <strong class="text-white">Intenzioni già decise</strong> prima di parlare e previsioni basate su <strong class="text-white">prove evidenti</strong> nel presente.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">next week</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">tomorrow</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">Look at...!</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-sm text-slate-200 italic">
+                                "Look at those black clouds! It <strong class="text-purple-300 not-italic">is going to rain</strong>."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Future Continuous</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                will be + <span class="text-purple-400 font-semibold">verbo -ing</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azione che sarà <strong class="text-white">in corso di svolgimento</strong> in un momento preciso del futuro.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">at this time tomorrow</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">next week at 5 pm</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-sm text-slate-200 italic">
+                                "At this time tomorrow, I <strong class="text-purple-300 not-italic">will be sitting</strong> on a plane."
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="text-lg font-bold text-slate-100">Future Perfect</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
+                            </div>
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                                will have + <span class="text-purple-400 font-semibold">participio passato</span>
+                            </div>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                                Azione che sarà <strong class="text-white">già completata</strong> entro una certa scadenza futura.
+                            </p>
+                        </div>
+                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by tomorrow</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by next year</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by the time</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-purple-950/30 border border-purple-800/40 text-sm text-slate-200 italic">
+                                "By the time you arrive, we <strong class="text-purple-300 not-italic">will have finished</strong> dinner."
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SEZIONE 4: REGOLE SALVA-ERRORE -->
+            <section class="tense-section" data-category="traps">
+                <div class="bg-amber-950/25 border border-amber-800/50 rounded-3xl p-6 sm:p-8 shadow-sm">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
+                            !
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-100">Promemoria Lampo per i Test</h2>
+                            <p class="text-sm text-amber-300/80">Le 3 regole salva-errore da controllare prima di confermare la risposta</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">1. Tempo finito vs non finito</span>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+                                Se nella frase compare un momento passato chiuso (<em>yesterday, ago, last...</em>), usa <strong class="text-white">sempre il Past Simple</strong>, mai il <em>Present Perfect</em>.
+                            </p>
+                            <div class="text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+                                <div>✅ I <strong class="text-emerald-400">saw</strong> him yesterday.</div>
+                                <div>❌ I <del class="text-rose-400">have seen</del> him yesterday.</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">2. Durata: Ora vs Passato</span>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+                                Controlla se l'azione continua fino ad <strong class="text-white">adesso</strong> oppure fino a un <strong class="text-white">momento passato</strong>:
+                            </p>
+                            <div class="text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-300 space-y-1.5">
+                                <div><strong class="text-emerald-400">Fino ad ora:</strong> I <strong>have been waiting</strong> for an hour.</div>
+                                <div><strong class="text-sky-400">Prima di un evento passato:</strong> I <strong>had been waiting</strong> when she arrived.</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">3. Formule Fisse B2</span>
+                            <ul class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
+                                <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                    <strong class="text-white">It's the first time</strong> + <em>Present Perfect</em><br>
+                                    <span class="text-slate-400 italic">"...I <strong class="text-emerald-400 not-italic">have taken</strong> this exam."</span>
+                                </li>
+                                <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                    <strong class="text-white">By the time</strong> + <em>Present Simple</em> &rarr; <strong class="text-purple-400">Future Perfect</strong><br>
+                                    <strong class="text-white">By the time</strong> + <em>Past Simple</em> &rarr; <strong class="text-sky-400">Past Perfect</strong>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Messaggio Nessun Risultato -->
+            <div id="no-results" class="hidden text-center py-12 bg-slate-900 rounded-2xl border border-slate-800">
+                <p class="text-slate-400 text-base">Nessun tempo verbale trovato per questa ricerca.</p>
+                <button type="button" id="reset-filters" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition">
+                    Mostra tutti i tempi
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: SIMULAZIONE QUIZ B2 PERSONALIZZABILE & RIPASSO MIRATO        -->
+    <!-- ===================================================================== -->
+    <div id="quiz-view" class="hidden">
+        <!-- Barra Controlli Quiz Sticky -->
+        <div class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- Statistiche Punteggio e Timer -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
+                        <span class="text-xs text-slate-400 font-medium">Punteggio:</span>
+                        <span id="stat-correct" class="text-sm font-bold text-emerald-400">0</span>
+                        <span class="text-xs text-slate-600">/</span>
+                        <span id="stat-total" class="text-sm font-bold text-slate-200">0</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
+                        <span class="text-xs text-slate-400 font-medium">Errori:</span>
+                        <span id="stat-errors" class="text-sm font-bold text-rose-400">0</span>
+                    </div>
+                    <div id="timer-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-700/60 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="timer-display" class="text-sm font-mono font-bold text-amber-300">05:00</span>
+                    </div>
+                </div>
+
+                <!-- Pulsanti Azione: Allena Errori, Personalizza, Riepilogo e Azzera Tutto -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-quick-focus-mistakes" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-slate-950 transition-all flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Allena Errori</span>
+                    </button>
+
+                    <button type="button" id="btn-toggle-settings" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white transition-all flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                        </svg>
+                        <span>Personalizza</span>
+                    </button>
+
+                    <button type="button" id="btn-back-to-schema" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <span>Riepilogo</span>
+                    </button>
+
+                    <button type="button" id="btn-reset-all" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-950/60 text-rose-300 border border-rose-800/60 hover:bg-rose-600 hover:text-white transition-all flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Azzera Tutto</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Conferma Azzeramento (Inline) -->
+            <div id="reset-confirm-bar" class="hidden bg-rose-950/90 border-t border-rose-800/80 px-4 py-2.5">
+                <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span class="text-rose-200 font-medium">Vuoi davvero azzerare tutto il punteggio, cancellare gli errori salvati e generare un nuovo set di domande?</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-confirm-reset" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold transition">
+                            Sì, azzera tutto
+                        </button>
+                        <button type="button" id="btn-cancel-reset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                            Annulla
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area Quiz, Personalizzazione e Registro Errori -->
+        <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+            <!-- Pannello Personalizzazione Test -->
+            <section id="quiz-settings-panel" class="hidden bg-slate-900 rounded-3xl p-6 sm:p-8 border border-indigo-500/30 shadow-xl space-y-6">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-1">Generatore Dinamico AI</span>
+                        <h2 class="text-xl font-bold text-slate-100">Configura la tua Simulazione</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Ogni avvio genera domande completamente inedite calibrate sulle tue scelte.</p>
+                    </div>
+                    <button type="button" id="btn-close-settings" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/60 text-xs font-semibold">
+                        Chiudi ✕
+                    </button>
+                </div>
+
+                <!-- Opzione Speciale: Ripasso Mirato solo sulle difficoltà -->
+                <div class="p-4 rounded-2xl bg-amber-950/25 border border-amber-500/40 space-y-2.5">
+                    <label class="flex items-start sm:items-center gap-3 cursor-pointer">
+                        <input type="checkbox" id="cfg-focus-mistakes" class="mt-1 sm:mt-0 w-4 h-4 rounded text-amber-500 bg-slate-900 border-amber-600 focus:ring-amber-500">
+                        <div>
+                            <span class="text-sm font-bold text-amber-300 block">🎯 Modalità Ripasso Mirato (Solo argomenti in cui ho difficoltà)</span>
+                            <span id="focus-mistakes-desc" class="text-xs text-slate-300">
+                                Genera esclusivamente nuove varianti sugli argomenti delle domande che hai sbagliato in questa sessione.
+                            </span>
+                        </div>
+                    </label>
+                    <div id="weak-topics-badges" class="hidden flex flex-wrap gap-1.5 pt-1 pl-7"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Numero Domande -->
+                    <div class="space-y-2">
+                        <label for="cfg-num-questions" class="block text-xs font-bold uppercase text-slate-400">Numero Domande</label>
+                        <select id="cfg-num-questions" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="5">5 domande (Veloce)</option>
+                            <option value="10" selected>10 domande (Standard)</option>
+                            <option value="15">15 domande (Completo)</option>
+                            <option value="20">20 domande (Intensivo)</option>
+                        </select>
+                    </div>
+
+                    <!-- Livello Difficoltà -->
+                    <div class="space-y-2">
+                        <label for="cfg-difficulty" class="block text-xs font-bold uppercase text-slate-400">Difficoltà</label>
+                        <select id="cfg-difficulty" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="A2">A2 (Elementare / Basi)</option>
+                            <option value="B1">B1 (Intermedio)</option>
+                            <option value="B1-B2">Misto B1 → B2 (Progressivo CLA)</option>
+                            <option value="B2" selected>B2 Pieno (Trappole Esame)</option>
+                            <option value="C1">C1 (Avanzato / Inversioni)</option>
+                            <option value="C2">C2 (Proficiency / Padronanza)</option>
+                        </select>
+                    </div>
+
+                    <!-- Timer Esame -->
+                    <div class="space-y-2">
+                        <label for="cfg-timer" class="block text-xs font-bold uppercase text-slate-400">Modalità Tempo</label>
+                        <select id="cfg-timer" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="0" selected>Nessun timer (Allenamento)</option>
+                            <option value="5">5 minuti (Sprint)</option>
+                            <option value="10">10 minuti (Simulazione CLA)</option>
+                            <option value="15">15 minuti</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Selezione Argomenti Specifici -->
+                <div id="manual-topics-wrapper" class="space-y-2.5 transition-opacity">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400">Argomenti da includere</label>
+                            <span id="level-lock-hint" class="text-xs text-slate-400">Gli argomenti più avanzati si sbloccano automaticamente salendo di livello (fino al C2).</span>
+                        </div>
+                        <button type="button" id="btn-select-all-topics" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">Deseleziona tutti</button>
+                    </div>
+                    <div id="cfg-topics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Present & Past Tenses (Simple, Continuous, Perfect)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Tempi Presenti e Passati</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Future Forms (will, going to, Future Continuous, Future Perfect)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Forme del Futuro</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Conditionals (Zero, First, Second, Third, Mixed)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Conditionals & Mixed</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Verbi + -ing / to</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Comparativi & Quantificatori</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Articoli, Lessico & Collocations</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
+                        </label>
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Reported Speech & Backshift" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Reported Speech</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
+                        </label>
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Passive Voice (all tenses) & Causatives (have/get something done)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Passivi & Causativi</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
+                        </label>
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Relative Clauses (Defining, Non-defining, who, which, whose, where, that)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Frasi Relative</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
+                        </label>
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Connettori (Despite / Although)</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
+                        </label>
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Phrasal Verbs & Preposizioni</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
+                        </label>
+                        <label data-min-level="B1-B2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Modali Passati & I'd rather</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-indigo-950 text-[10px] font-bold text-indigo-400 shrink-0">B2+</span>
+                        </label>
+                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)" class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Inversioni & Cleft Sentences</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-purple-950 text-[10px] font-bold text-purple-300 shrink-0">C1+</span>
+                        </label>
+                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)" class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Subjunctive & Participle Clauses</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-purple-950 text-[10px] font-bold text-purple-300 shrink-0">C1+</span>
+                        </label>
+                        <label data-min-level="C2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                            <span class="flex items-center gap-2.5">
+                                <input type="checkbox" value="C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)" class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <span class="text-xs sm:text-sm text-slate-200 font-medium">Registro C2, Idioms & Sfumature</span>
+                            </span>
+                            <span class="level-tag px-1.5 py-0.5 rounded bg-amber-950 text-[10px] font-bold text-amber-300 shrink-0">C2</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pulsante Genera Nuove Domande -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span id="cfg-warning" class="text-xs text-rose-400 hidden">Seleziona almeno un argomento (o commetti prima qualche errore per usare il ripasso mirato).</span>
+                    <button type="button" id="btn-generate-quiz" class="w-full sm:w-auto sm:ml-auto px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/60 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Genera Nuove Domande e Inizia</span>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Notifica Avvenuto Reset / Status -->
+            <div id="reset-toast" class="hidden p-4 rounded-2xl bg-emerald-950/50 border border-emerald-700/60 text-emerald-200 text-sm flex items-center justify-between">
+                <span id="reset-toast-msg">Punteggio ed errori azzerati con successo!</span>
+                <button type="button" id="close-toast" class="text-emerald-400 hover:text-white font-bold px-2">✕</button>
+            </div>
+
+            <!-- Stato Caricamento Generazione AI -->
+            <div id="quiz-loading" class="hidden bg-slate-900 rounded-3xl p-10 border border-slate-800 text-center space-y-4">
+                <div class="w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto"></div>
+                <div>
+                    <h3 id="loading-title" class="text-lg font-bold text-slate-100">Creazione domande inedite in corso...</h3>
+                    <p id="loading-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1">Sto preparando frasi nuove su misura sugli argomenti selezionati.</p>
+                </div>
+            </div>
+
+            <!-- Card Domanda Corrente -->
+            <div id="quiz-card-container" class="bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+                <div class="flex items-center justify-between gap-2 mb-5">
+                    <span id="q-topic-badge" class="px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                        Argomento B2
+                    </span>
+                    <span id="q-counter" class="text-xs font-mono text-slate-400">
+                        Domanda 1 di 10
+                    </span>
+                </div>
+
+                <h2 id="q-text" class="text-xl sm:text-2xl font-bold text-slate-100 leading-snug mb-6">
+                    Caricamento domanda...
+                </h2>
+
+                <!-- Opzioni -->
+                <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+                <!-- Box Spiegazione dopo risposta -->
+                <div id="q-feedback" class="hidden p-4 rounded-2xl border mb-6 text-sm leading-relaxed"></div>
+
+                <!-- Schermata Fine Set Domande -->
+                <div id="quiz-end-banner" class="hidden p-6 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 text-center space-y-4 mb-6">
+                    <h3 class="text-xl font-extrabold text-white">Serie completata!</h3>
+                    <p id="quiz-end-summary" class="text-sm text-slate-300">Hai completato tutte le domande di questo blocco.</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button type="button" id="btn-end-focus-mistakes" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-md flex items-center gap-2">
+                            <span>🎯 Ripassa Solo gli Errori Fatti</span>
+                        </button>
+                        <button type="button" id="btn-generate-more-end" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow-md flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span>Genera Subito Altre Domande Nuove</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer Navigazione Domanda -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+                    <button type="button" id="btn-hint-schema" class="text-xs sm:text-sm text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-4">
+                        Hai un dubbio? Consulta lo schema dei tempi &rarr;
+                    </button>
+                    <button type="button" id="btn-next-question" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow-md">
+                        Prossima Domanda &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sezione Riepilogo Errori Commessi -->
+            <section class="bg-slate-900/70 rounded-3xl p-6 sm:p-8 border border-slate-800">
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-100">Registro Errori della Sessione</h3>
+                        <p class="text-xs text-slate-400">Qui vengono raccolte le frasi sbagliate per ripassarle o generare test mirati</p>
+                    </div>
+                    <span id="errors-pill" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold">
+                        0 errori
+                    </span>
+                </div>
+
+                <div id="mistakes-list" class="space-y-3">
+                    <div class="text-center py-8 text-sm text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800/80">
+                        Nessun errore registrato finora. Ottimo inizio!
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 border-t border-slate-800/80 mt-8 space-y-1.5">
+        <p class="font-semibold text-slate-400">Allenamento Test CEFR — Livelli A2 – C2</p>
+        <p>Schema dei tempi verbali & Simulazione adattiva per il test CLA</p>
+    </footer>
+
+    <!-- Logica Interattiva Completa con Generazione AI e Ripasso Mirato -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. GESTIONE NAVIGAZIONE TRA RIEPILOGO E QUIZ
+            // ==========================================
+            const schemaView = document.getElementById('schema-view');
+            const quizView = document.getElementById('quiz-view');
+            const btnViewSchema = document.getElementById('btn-view-schema');
+            const btnViewQuiz = document.getElementById('btn-view-quiz');
+            const btnBackToSchema = document.getElementById('btn-back-to-schema');
+            const btnHintSchema = document.getElementById('btn-hint-schema');
+
+            function showSchema() {
+                schemaView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                btnViewSchema.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-950/60 flex items-center gap-2';
+                btnViewQuiz.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white flex items-center gap-2';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function showQuiz() {
+                schemaView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                btnViewQuiz.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-950/60 flex items-center gap-2';
+                btnViewSchema.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white flex items-center gap-2';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            btnViewSchema.addEventListener('click', showSchema);
+            btnViewQuiz.addEventListener('click', showQuiz);
+            btnBackToSchema.addEventListener('click', showSchema);
+            btnHintSchema.addEventListener('click', showSchema);
+
+            // ==========================================
+            // 2. LOGICA FILTRI E RICERCA NELLO SCHEMA
+            // ==========================================
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const sections = document.querySelectorAll('.tense-section');
+            const searchInput = document.getElementById('search-input');
+            const noResults = document.getElementById('no-results');
+            const resetFiltersBtn = document.getElementById('reset-filters');
+
+            let activeFilter = 'all';
+
+            function updateDisplay() {
+                const query = searchInput.value.toLowerCase().trim();
+                let visibleCount = 0;
+
+                sections.forEach(section => {
+                    const category = section.getAttribute('data-category');
+                    const matchesCategory = activeFilter === 'all' || activeFilter === category;
+
+                    if (!matchesCategory) {
+                        section.classList.add('hidden');
+                        return;
+                    }
+
+                    if (category === 'traps') {
+                        const textMatch = query === '' || section.textContent.toLowerCase().includes(query);
+                        section.classList.toggle('hidden', !textMatch);
+                        if (textMatch) visibleCount++;
+                        return;
+                    }
+
+                    const sectionCards = section.querySelectorAll('.tense-card');
+                    let sectionHasVisibleCard = false;
+
+                    sectionCards.forEach(card => {
+                        const matchesQuery = query === '' || card.textContent.toLowerCase().includes(query);
+                        card.classList.toggle('hidden', !matchesQuery);
+                        if (matchesQuery) {
+                            sectionHasVisibleCard = true;
+                            visibleCount++;
+                        }
+                    });
+
+                    section.classList.toggle('hidden', !sectionHasVisibleCard);
+                });
+
+                noResults.classList.toggle('hidden', visibleCount > 0);
+            }
+
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.getAttribute('data-filter');
+
+                    filterButtons.forEach(b => {
+                        if (b.getAttribute('data-filter') === 'traps') {
+                            b.className = 'filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-950/60 text-amber-300 border border-amber-800/60 hover:bg-amber-900/60';
+                        } else {
+                            b.className = 'filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white';
+                        }
+                    });
+
+                    if (activeFilter === 'traps') {
+                        btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow-sm';
+                    } else {
+                        btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+                    }
+
+                    updateDisplay();
+                });
+            });
+
+            searchInput.addEventListener('input', updateDisplay);
+
+            resetFiltersBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                filterButtons[0].click();
+            });
+
+            // ==========================================
+            // 3. MOTORE GENERAZIONE DOMANDE & RIPASSO MIRATO
+            // ==========================================
+            const fallbackQuestions = [
+                {
+                    level: "A2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "My brother usually ______ to work by bus, but today he is walking.",
+                    options: ["go", "goes", "is going", "went"],
+                    correct: "goes",
+                    explanation: "Con 'usually' (abitudine regolare) e soggetto alla 3ª persona singolare (My brother) si usa il Present Simple con -es (goes)."
+                },
+                {
+                    level: "A2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "We ______ a great film at the cinema last night.",
+                    options: ["see", "have seen", "saw", "were seeing"],
+                    correct: "saw",
+                    explanation: "'Last night' indica un momento preciso e concluso nel passato → si usa sempre il Past Simple (saw)."
+                },
+                {
+                    level: "A2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "Be quiet, please! The baby ______ right now.",
+                    options: ["sleeps", "is sleeping", "slept", "has slept"],
+                    correct: "is sleeping",
+                    explanation: "'Right now' indica un'azione in corso nel momento in cui si parla → Present Continuous (is sleeping)."
+                },
+                {
+                    level: "A2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "It's very hot in this room. I ______ open the window.",
+                    options: ["will", "am going", "open", "am opening"],
+                    correct: "will",
+                    explanation: "Decisione presa sul momento mentre si parla → si usa 'will' + forma base."
+                },
+                {
+                    level: "A2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "If it ______ tomorrow, we will stay at home and watch a movie.",
+                    options: ["rain", "rains", "will rain", "rained"],
+                    correct: "rains",
+                    explanation: "First Conditional: nella frase con 'if' si usa il Present Simple (rains), mentre nella principale c'è 'will'."
+                },
+                {
+                    level: "A2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "I really enjoy ______ books in the park on sunny afternoons.",
+                    options: ["read", "to read", "reading", "reads"],
+                    correct: "reading",
+                    explanation: "Il verbo 'enjoy' è sempre seguito dalla forma in -ing (reading)."
+                },
+                {
+                    level: "B1",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "I ______ in Cagliari since 2021 and I really love living here.",
+                    options: ["live", "lived", "have lived", "am living"],
+                    correct: "have lived",
+                    explanation: "Azione iniziata nel passato (since 2021) che continua ancora nel presente → Present Perfect (have lived)."
+                },
+                {
+                    level: "B1",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "Have you ______ been to Scotland before?",
+                    options: ["ever", "never", "yet", "just"],
+                    correct: "ever",
+                    explanation: "Nelle domande sulle esperienze di vita al Present Perfect si usa 'ever' ('mai')."
+                },
+                {
+                    level: "B1",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "We ______ to Madrid next Friday; we have already bought the plane tickets.",
+                    options: ["will fly", "are flying", "fly", "flew"],
+                    correct: "are flying",
+                    explanation: "Piano futuro già organizzato e confermato (biglietti già comprati) → Present Continuous con valore di futuro."
+                },
+                {
+                    level: "B1",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "If I ______ enough money, I would buy a new electric car.",
+                    options: ["have", "had", "will have", "would have"],
+                    correct: "had",
+                    explanation: "Second Conditional (situazione immaginaria nel presente): If + Past Simple (had) → would + infinito."
+                },
+                {
+                    level: "B1",
+                    topic: "Reported Speech & Backshift",
+                    question: "She told me that she ______ tired and wanted to go home.",
+                    options: ["is", "was", "has been", "will be"],
+                    correct: "was",
+                    explanation: "Nel Reported Speech introdotto da un verbo al passato ('She told me'), il Present Simple ('am') slitta al Past Simple ('was')."
+                },
+                {
+                    level: "B1",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "When I was a child, I ______ play football every afternoon after school.",
+                    options: ["use to", "used to", "am used to", "was used"],
+                    correct: "used to",
+                    explanation: "Abitudine nel passato che oggi non esiste più → 'used to' + forma base del verbo."
+                },
+                {
+                    level: "B2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "My hands are covered in oil because I ______ my bike all morning.",
+                    options: ["repaired", "have been repairing", "have repaired", "had repaired"],
+                    correct: "have been repairing",
+                    explanation: "C'è un effetto visibile nel presente (hands are covered in oil) dovuto a un'azione continuata fino ad adesso (all morning) → Present Perfect Continuous."
+                },
+                {
+                    level: "B2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "We ______ for over forty minutes before the bus finally arrived.",
+                    options: ["have been waiting", "were waiting", "had been waiting", "waited"],
+                    correct: "had been waiting",
+                    explanation: "L'azione di riferimento è al passato (before the bus arrived): la durata precedente richiede il Past Perfect Continuous (had been + -ing)."
+                },
+                {
+                    level: "B2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "That's the third time you ______ that same mistake today!",
+                    options: ["made", "have made", "are making", "had made"],
+                    correct: "have made",
+                    explanation: "Dopo 'It's / That's the first / second / third time...' si usa sempre il Present Perfect (have/has + participio)."
+                },
+                {
+                    level: "B2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "When we arrived at the stadium, we realised the match ______ postponed.",
+                    options: ["has been", "was being", "had been", "would be"],
+                    correct: "had been",
+                    explanation: "Il rinvio è avvenuto prima del nostro arrivo nel passato ('passato del passato') → Past Perfect Passive (had been postponed)."
+                },
+                {
+                    level: "B2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "While I ______ to work this morning, I witnessed a minor car accident.",
+                    options: ["drove", "was driving", "have driven", "had driven"],
+                    correct: "was driving",
+                    explanation: "Azione in corso nel passato (was driving) interrotta da un evento improvviso al Past Simple (witnessed)."
+                },
+                {
+                    level: "B2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "By the time you finish this course, you ______ enough vocabulary to pass.",
+                    options: ["will learn", "will have learnt", "are learning", "have learnt"],
+                    correct: "will have learnt",
+                    explanation: "'By the time + Present Simple' introduce una scadenza futura entro cui l'azione sarà già completata → Future Perfect."
+                },
+                {
+                    level: "B2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "At this time tomorrow, I ______ on a plane on my way to Madrid.",
+                    options: ["will sit", "will have sat", "will be sitting", "am going to sit"],
+                    correct: "will be sitting",
+                    explanation: "Azione che sarà in corso di svolgimento in un momento preciso del futuro ('At this time tomorrow') → Future Continuous."
+                },
+                {
+                    level: "B2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "Look at those dark clouds! It ______ pour down any minute now.",
+                    options: ["will", "is going to", "shall", "will have"],
+                    correct: "is going to",
+                    explanation: "Previsione basata su una prova visibile ed evidente nel presente ('Look at those dark clouds!') → be going to."
+                },
+                {
+                    level: "B2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "By next September, Professor Rossi ______ at this university for thirty years.",
+                    options: ["will teach", "is teaching", "will have been teaching", "has taught"],
+                    correct: "will have been teaching",
+                    explanation: "Durata di un'azione che raggiunge un traguardo preciso nel futuro ('By next September... for thirty years') → Future Perfect Continuous."
+                },
+                {
+                    level: "B2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "If I ______ so much coffee after dinner last night, I wouldn't feel so tired now.",
+                    options: ["didn't drink", "hadn't drunk", "wouldn't drink", "haven't drunk"],
+                    correct: "hadn't drunk",
+                    explanation: "Mixed Conditional: condizione irreale nel passato (last night → Past Perfect) con conseguenza nel presente (now → would + infinito)."
+                },
+                {
+                    level: "B2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "What would you say if he ______ you to move abroad with him?",
+                    options: ["asks", "asked", "would ask", "had asked"],
+                    correct: "asked",
+                    explanation: "Second Conditional: con 'would + infinito' nella principale, la frase con 'if' richiede il Past Simple (asked)."
+                },
+                {
+                    level: "B2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "If Sarah ______ so afraid of heights, she would have climbed the tower with us yesterday.",
+                    options: ["hadn't been", "weren't", "isn't", "wouldn't be"],
+                    correct: "weren't",
+                    explanation: "Mixed Conditional (2° + 3° tipo): una caratteristica permanente nel presente (weren't afraid) ha influenzato un evento passato (yesterday)."
+                },
+                {
+                    level: "B2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "You can borrow my laptop ______ you promise to bring it back by tonight.",
+                    options: ["unless", "as long as", "in case", "otherwise"],
+                    correct: "as long as",
+                    explanation: "'As long as' significa 'a patto che / purché' e regge il Present Simple con valore futuro."
+                },
+                {
+                    level: "B2",
+                    topic: "Reported Speech & Backshift",
+                    question: "He told me that he ______ to contact the supplier the day before, but nobody answered.",
+                    options: ["has tried", "had tried", "was trying", "tries"],
+                    correct: "had tried",
+                    explanation: "Nel Reported Speech al passato ('He told me'), un Past Simple o Present Perfect diretto slitta al Past Perfect (had tried)."
+                },
+                {
+                    level: "B2",
+                    topic: "Reported Speech & Backshift",
+                    question: "The airline announced that the next flight ______ until the following morning.",
+                    options: ["won't depart", "wouldn't depart", "hasn't departed", "didn't depart"],
+                    correct: "wouldn't depart",
+                    explanation: "Con il verbo introduttivo al passato ('announced'), 'will not' slitta obbligatoriamente a 'would not' (wouldn't)."
+                },
+                {
+                    level: "B2",
+                    topic: "Reported Speech & Backshift",
+                    question: "'I wasn't paying attention at the time.' → He said that he ______ attention at the time.",
+                    options: ["didn't pay", "hadn't been paying", "hasn't been paying", "wasn't paid"],
+                    correct: "hadn't been paying",
+                    explanation: "Nel discorso indiretto al passato, il Past Continuous ('wasn't paying') slitta al Past Perfect Continuous ('hadn't been paying')."
+                },
+                {
+                    level: "B2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "She suggested ______ a taxi to the station because our suitcases were heavy.",
+                    options: ["us to take", "to take", "taking", "that we took"],
+                    correct: "taking",
+                    explanation: "Il verbo 'suggest' non regge mai 'persona + to + infinito', ma il gerundio (-ing)."
+                },
+                {
+                    level: "B2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "It took me a few months to ______ on the left when I moved to London.",
+                    options: ["use to drive", "used to driving", "get used to driving", "be used to drive"],
+                    correct: "get used to driving",
+                    explanation: "'Get used to' ('abituarsi a') richiede sempre la forma in -ing perché qui 'to' è una preposizione."
+                },
+                {
+                    level: "B2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "I remember ______ the front door before leaving, so I don't know how it's open now.",
+                    options: ["to lock", "lock", "locking", "to have locked"],
+                    correct: "locking",
+                    explanation: "'Remember + -ing' significa ricordare un'azione già compiuta nel passato ('ricordo di aver chiuso')."
+                },
+                {
+                    level: "B2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "The company director denied ______ any knowledge of the missing documents.",
+                    options: ["to have", "having", "have", "to having"],
+                    correct: "having",
+                    explanation: "Il verbo 'deny' ('negare') è seguito obbligatoriamente dal gerundio (-ing)."
+                },
+                {
+                    level: "B2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "My doctor strongly recommended ______ down on caffeine to improve my sleep.",
+                    options: ["me to cut", "to cut", "cutting", "cut"],
+                    correct: "cutting",
+                    explanation: "Come 'suggest', anche 'recommend' regge direttamente la forma in -ing senza 'to + infinito'."
+                },
+                {
+                    level: "B2",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "You ______ have bought more milk; we still have two full bottles in the fridge.",
+                    options: ["mustn't", "couldn't", "needn't", "wouldn't"],
+                    correct: "needn't",
+                    explanation: "'Needn't have + participio' indica un'azione compiuta nel passato che in realtà non era necessaria."
+                },
+                {
+                    level: "B2",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "I'd rather you ______ anyone about our plans until the contract is officially signed.",
+                    options: ["don't tell", "didn't tell", "wouldn't tell", "not to tell"],
+                    correct: "didn't tell",
+                    explanation: "Quando 'would rather' è seguito da un soggetto diverso (you), il verbo va al Past Simple (didn't tell) anche se il senso è presente/futuro."
+                },
+                {
+                    level: "B2",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "You ______ left your keys on the kitchen table; I just checked and they aren't there.",
+                    options: ["must have", "can't have", "shouldn't have", "might have"],
+                    correct: "can't have",
+                    explanation: "Deduzione logica di impossibilità nel passato ('Non puoi averle lasciate lì, ho appena controllato') → can't have."
+                },
+                {
+                    level: "B2",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "I'd rather we ______ the train tomorrow morning; driving in heavy snow is risky.",
+                    options: ["take", "took", "will take", "would take"],
+                    correct: "took",
+                    explanation: "Con due soggetti diversi ('I'd rather we...'), si usa sempre il Past Simple ('took') anche per azioni future ('tomorrow morning')."
+                },
+                {
+                    level: "C1",
+                    topic: "Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)",
+                    question: "______ had I sat down to rest than the telephone started ringing again.",
+                    options: ["Hardly", "No sooner", "Seldom", "Scarcely"],
+                    correct: "No sooner",
+                    explanation: "Inversione negativa di livello C1: 'No sooner + had + soggetto + participio... than...' ('Non appena mi ero seduto che...'). 'Hardly' e 'Scarcely' vogliono 'when', non 'than'."
+                },
+                {
+                    level: "C1",
+                    topic: "Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)",
+                    question: "Not only ______ the deadline, but he also submitted an incomplete draft.",
+                    options: ["he missed", "did he miss", "he had missed", "missed he"],
+                    correct: "did he miss",
+                    explanation: "Quando una frase inizia con un'espressione negativa o restrittiva ('Not only...'), scatta l'inversione soggetto-ausiliare come nelle domande (did he miss)."
+                },
+                {
+                    level: "C1",
+                    topic: "Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)",
+                    question: "It is essential that every applicant ______ the original documents before Friday.",
+                    options: ["submits", "submit", "submitted", "will submit"],
+                    correct: "submit",
+                    explanation: "Mandative Subjunctive (congiuntivo esortativo C1): dopo aggettivi come 'essential / vital / crucial that', si usa la forma base del verbo (submit) senza -s alla 3ª persona."
+                },
+                {
+                    level: "C1",
+                    topic: "Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)",
+                    question: "______ all the necessary preparations, the team launched the satellite ahead of schedule.",
+                    options: ["Having completed", "Completed", "Have completed", "Being completed"],
+                    correct: "Having completed",
+                    explanation: "Perfect Participle Clause ('Having + participio passato'): indica un'azione attiva completata prima dell'azione della frase principale."
+                },
+                {
+                    level: "C1",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "We were just ______ leave the building when the fire alarm went off.",
+                    options: ["due to", "about to", "on the point", "bound"],
+                    correct: "about to",
+                    explanation: "Future in the past ('was/were about to + infinito') indica un'azione imminente nel passato interrotta da un altro evento."
+                },
+                {
+                    level: "C1",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "______ you need any further assistance, please do not hesitate to contact our desk.",
+                    options: ["Were", "Should", "Had", "Would"],
+                    correct: "Should",
+                    explanation: "Inversione formale nel First Conditional ('Should you need...' = 'If you should need...'), molto frequente nei testi formali e accademici C1."
+                },
+                {
+                    level: "C1",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "I distinctly remember ______ the contract on your desk before going to lunch.",
+                    options: ["to leave", "leaving", "having been left", "to have left"],
+                    correct: "leaving",
+                    explanation: "'Remember + -ing' esprime il ricordo nitido di un'azione passata già compiuta."
+                },
+                {
+                    level: "C2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "______ it not been for the surgeon's swift intervention, the patient would not have survived.",
+                    options: ["If", "Had", "Were", "Should"],
+                    correct: "Had",
+                    explanation: "Inversione formale del Third Conditional senza 'if' ('Had it not been for...' = 'If it had not been for...'), tipica del registro C1-C2."
+                },
+                {
+                    level: "C2",
+                    topic: "Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)",
+                    question: "The board proposed that the CEO ______ immediately pending the internal audit.",
+                    options: ["resigns", "resign", "resigned", "would resign"],
+                    correct: "resign",
+                    explanation: "Congiuntivo mandativo dopo verbi di proposta/richiesta ('propose, demand, insist that'): verbo alla forma base invariata (resign) anche per la 3ª persona singolare."
+                },
+                {
+                    level: "C2",
+                    topic: "Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)",
+                    question: "Little ______ that the decision they made that afternoon would alter the company's fate forever.",
+                    options: ["they knew", "did they know", "they had known", "knew they"],
+                    correct: "did they know",
+                    explanation: "L'avverbio 'Little' con valore negativo a inizio frase richiede l'inversione obbligatoria dell'ausiliare (did they know)."
+                },
+                {
+                    level: "C2",
+                    topic: "C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)",
+                    question: "The new regulations are ______ come into force at the stroke of midnight.",
+                    options: ["due to", "about", "on the verge", "likely"],
+                    correct: "due to",
+                    explanation: "'Be due to + infinito' esprime un evento programmato o atteso secondo una tabella di marcia ufficiale (livello C1-C2)."
+                },
+                {
+                    level: "C2",
+                    topic: "Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)",
+                    question: "Scarcely ______ the press conference begun when journalists started firing difficult questions.",
+                    options: ["has", "had", "was", "did"],
+                    correct: "had",
+                    explanation: "Inversione negativa con 'Scarcely + had + soggetto + participio... when...' (livello C2)."
+                },
+                {
+                    level: "C2",
+                    topic: "C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)",
+                    question: "It's no use ______ over spilt milk; we need to devise a contingency plan right away.",
+                    options: ["to cry", "crying", "cry", "having cried"],
+                    correct: "crying",
+                    explanation: "L'espressione idiomatica 'It's no use / It's no good' regge sempre il gerundio (-ing)."
+                },
+                {
+                    level: "C2",
+                    topic: "C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)",
+                    question: "The expedition succeeded in reaching the summit, ______ at a considerable cost to the crew's health.",
+                    options: ["whereas", "albeit", "nonetheless", "despite"],
+                    correct: "albeit",
+                    explanation: "'Albeit' ('sebbene / sia pur') è una congiunzione concessiva formale di livello C2 che introduce direttamente un sintagma avverbiale o aggettivale senza verbo finito."
+                },
+                {
+                    level: "C2",
+                    topic: "C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)",
+                    question: "Since the last train has already departed, we ______ book a hotel room for the night.",
+                    options: ["had better to", "might as well", "would rather to", "are bound"],
+                    correct: "might as well",
+                    explanation: "'Might as well + forma base' (livello C2) significa 'tanto vale fare qualcosa' perché non ci sono alternative migliori."
+                },
+                {
+                    level: "C2",
+                    topic: "Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)",
+                    question: "What thoroughly ______ the investigators was the complete absence of fingerprints at the scene.",
+                    options: ["baffled", "did baffle", "was baffling to", "had been baffled"],
+                    correct: "baffled",
+                    explanation: "Pseudo-cleft sentence con 'What...' usata per enfatizzare il soggetto/oggetto dell'azione ('Ciò che lasciò perplessi gli investigatori fu...')."
+                },
+                {
+                    level: "C2",
+                    topic: "Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)",
+                    question: "High time you ______ taking responsibility for your own financial decisions!",
+                    options: ["start", "started", "will start", "have started"],
+                    correct: "started",
+                    explanation: "Unreal Past (livello C1-C2): dopo 'It's (high/about) time + soggetto' si usa sempre il Past Simple (started) per indicare qualcosa che dovrebbe già essere stato fatto."
+                },
+                {
+                    level: "C1",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "Not only ______ the deadline, but he also submitted an incomplete draft.",
+                    options: ["he missed", "did he miss", "he had missed", "missed he"],
+                    correct: "did he miss",
+                    explanation: "Quando una frase inizia con un'espressione negativa o restrittiva ('Not only...'), scatta l'inversione soggetto-ausiliare come nelle domande (did he miss)."
+                },
+                {
+                    level: "C1",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "It is essential that every applicant ______ the original documents before Friday.",
+                    options: ["submits", "submit", "submitted", "will submit"],
+                    correct: "submit",
+                    explanation: "Mandative Subjunctive (congiuntivo esortativo C1): dopo aggettivi come 'essential / vital / crucial that', si usa la forma base del verbo (submit) senza -s alla 3ª persona."
+                },
+                {
+                    level: "C1",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "We were just ______ leave the building when the fire alarm went off.",
+                    options: ["due to", "about to", "on the point", "bound"],
+                    correct: "about to",
+                    explanation: "Future in the past ('was/were about to + infinito') indica un'azione imminente nel passato interrotta da un altro evento."
+                },
+                {
+                    level: "C1",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "______ you need any further assistance, please do not hesitate to contact our desk.",
+                    options: ["Were", "Should", "Had", "Would"],
+                    correct: "Should",
+                    explanation: "Inversione formale nel First Conditional ('Should you need...' = 'If you should need...'), molto frequente nei testi formali e accademici C1."
+                },
+                {
+                    level: "C1",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "I distinctly remember ______ the contract on your desk before going to lunch.",
+                    options: ["to leave", "leaving", "having been left", "to have left"],
+                    correct: "leaving",
+                    explanation: "'Remember + -ing' esprime il ricordo nitido di un'azione passata già compiuta."
+                },
+                {
+                    level: "C2",
+                    topic: "Conditionals (Zero, First, Second, Third, Mixed)",
+                    question: "______ it not been for the surgeon's swift intervention, the patient would not have survived.",
+                    options: ["If", "Had", "Were", "Should"],
+                    correct: "Had",
+                    explanation: "Inversione formale del Third Conditional senza 'if' ('Had it not been for...' = 'If it had not been for...'), tipica del registro C1-C2."
+                },
+                {
+                    level: "C2",
+                    topic: "Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather",
+                    question: "The board proposed that the CEO ______ immediately pending the internal audit.",
+                    options: ["resigns", "resign", "resigned", "would resign"],
+                    correct: "resign",
+                    explanation: "Congiuntivo mandativo dopo verbi di proposta/richiesta ('propose, demand, insist that'): verbo alla forma base invariata (resign) anche per la 3ª persona singolare."
+                },
+                {
+                    level: "C2",
+                    topic: "Present & Past Tenses (Simple, Continuous, Perfect)",
+                    question: "Little ______ that the decision they made that afternoon would alter the company's fate forever.",
+                    options: ["they knew", "did they know", "they had known", "knew they"],
+                    correct: "did they know",
+                    explanation: "L'avverbio 'Little' con valore negativo a inizio frase richiede l'inversione obbligatoria dell'ausiliare (did they know)."
+                },
+                {
+                    level: "C2",
+                    topic: "Future Forms (will, going to, Future Continuous, Future Perfect)",
+                    question: "The new regulations are ______ come into force at the stroke of midnight.",
+                    options: ["due to", "about", "on the verge", "likely"],
+                    correct: "due to",
+                    explanation: "'Be due to + infinito' esprime un evento programmato o atteso secondo una tabella di marcia ufficiale (livello C1-C2)."
+                },
+                {
+                    level: "C2",
+                    topic: "Reported Speech & Backshift",
+                    question: "Scarcely ______ the press conference begun when journalists started firing difficult questions.",
+                    options: ["has", "had", "was", "did"],
+                    correct: "had",
+                    explanation: "Inversione negativa con 'Scarcely + had + soggetto + participio... when...' (livello C2)."
+                },
+                {
+                    level: "C2",
+                    topic: "Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)",
+                    question: "It's no use ______ over spilt milk; we need to devise a contingency plan right away.",
+                    options: ["to cry", "crying", "cry", "having cried"],
+                    correct: "crying",
+                    explanation: "L'espressione idiomatica 'It's no use / It's no good' regge sempre il gerundio (-ing)."
+                },
+                {
+                    level: "A2",
+                    topic: "Passive Voice (all tenses) & Causatives (have/get something done)",
+                    question: "English ______ in many countries all over the world.",
+                    options: ["speaks", "is spoken", "is speaking", "spoke"],
+                    correct: "is spoken",
+                    explanation: "Passivo al Present Simple ('viene parlato'): am/is/are + participio passato (is spoken)."
+                },
+                {
+                    level: "A2",
+                    topic: "Relative Clauses (Defining, Non-defining, who, which, whose, where, that)",
+                    question: "The woman ______ lives next door is a famous architect.",
+                    options: ["which", "who", "whose", "where"],
+                    correct: "who",
+                    explanation: "Per riferirsi a una persona in una frase relativa si usa 'who' (o 'that')."
+                },
+                {
+                    level: "A2",
+                    topic: "Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)",
+                    question: "There isn't ______ milk left in the fridge for breakfast.",
+                    options: ["many", "much", "a few", "several"],
+                    correct: "much",
+                    explanation: "'Milk' è un sostantivo non numerabile (uncountable): nelle frasi negative si usa 'much'."
+                },
+                {
+                    level: "B1",
+                    topic: "Passive Voice (all tenses) & Causatives (have/get something done)",
+                    question: "The Mona Lisa ______ by Leonardo da Vinci in the early 16th century.",
+                    options: ["painted", "was painted", "has been painted", "was painting"],
+                    correct: "was painted",
+                    explanation: "Azione passiva conclusa in un'epoca passata precisa → Past Simple Passive (was painted)."
+                },
+                {
+                    level: "B1",
+                    topic: "Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)",
+                    question: "______ it was raining heavily, we decided to go for a walk in the centre.",
+                    options: ["Despite", "In spite of", "Although", "However"],
+                    correct: "Although",
+                    explanation: "Davanti a una frase completa con soggetto + verbo ('it was raining') si usa 'Although' (mentre 'Despite' regge un nome o -ing)."
+                },
+                {
+                    level: "B1",
+                    topic: "Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)",
+                    question: "Are you interested ______ joining our study group for the English exam?",
+                    options: ["on", "at", "in", "for"],
+                    correct: "in",
+                    explanation: "Preposizione fissa: 'interested in' (+ nome o verbo in -ing)."
+                },
+                {
+                    level: "B1",
+                    topic: "Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)",
+                    question: "Could you please ______ me a favour and check this email before I send it?",
+                    options: ["make", "do", "give", "take"],
+                    correct: "do",
+                    explanation: "Collocation fissa: si dice sempre 'do someone a favour' (fare un favore a qualcuno)."
+                },
+                {
+                    level: "B2",
+                    topic: "Passive Voice (all tenses) & Causatives (have/get something done)",
+                    question: "Our roof was damaged in the storm, so we are going to ______ next week.",
+                    options: ["have repaired it", "have it repaired", "get it repair", "repair it by a builder"],
+                    correct: "have it repaired",
+                    explanation: "Struttura causativa per servizi svolti da terzi: 'have/get + oggetto + participio passato' (have it repaired)."
+                },
+                {
+                    level: "B2",
+                    topic: "Passive Voice (all tenses) & Causatives (have/get something done)",
+                    question: "A new bridge ______ across the river at the moment, so the main road is closed.",
+                    options: ["is building", "is being built", "has built", "was being built"],
+                    correct: "is being built",
+                    explanation: "Passivo al Present Continuous ('at the moment'): am/is/are + being + participio passato (is being built)."
+                },
+                {
+                    level: "B2",
+                    topic: "Relative Clauses (Defining, Non-defining, who, which, whose, where, that)",
+                    question: "My sister, ______ lives in Berlin, is coming to visit me next weekend.",
+                    options: ["that", "who", "whom", "which"],
+                    correct: "who",
+                    explanation: "Nelle relative incidentali (non-defining, tra due virgole) per le persone si usa sempre 'who' e mai 'that'."
+                },
+                {
+                    level: "B2",
+                    topic: "Relative Clauses (Defining, Non-defining, who, which, whose, where, that)",
+                    question: "That's the colleague ______ laptop was stolen from the office yesterday.",
+                    options: ["who's", "whose", "which", "whom"],
+                    correct: "whose",
+                    explanation: "'Whose' è il pronome relativo possessivo ('il cui laptop'). Non confonderlo con 'who's' (who is / who has)."
+                },
+                {
+                    level: "B2",
+                    topic: "Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)",
+                    question: "______ the heavy traffic, we managed to arrive at the airport on time.",
+                    options: ["Although", "Even though", "Despite", "Whereas"],
+                    correct: "Despite",
+                    explanation: "'Despite' (come 'in spite of') è seguito da un gruppo nominale ('the heavy traffic'), non da soggetto + verbo."
+                },
+                {
+                    level: "B2",
+                    topic: "Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)",
+                    question: "It was ______ a boring lecture that half the students fell asleep.",
+                    options: ["so", "such", "too", "very"],
+                    correct: "such",
+                    explanation: "Davanti a articolo + aggettivo + sostantivo singolare ('a boring lecture') si usa 'such' (... that); 'so' si usa solo davanti ad aggettivi/avverbi senza nome."
+                },
+                {
+                    level: "B2",
+                    topic: "Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)",
+                    question: "We are really looking forward ______ from you regarding our application.",
+                    options: ["to hear", "to hearing", "hearing", "hear"],
+                    correct: "to hearing",
+                    explanation: "In 'look forward to', il 'to' è una preposizione, quindi richiede obbligatoriamente il gerundio (-ing): 'to hearing'."
+                },
+                {
+                    level: "B2",
+                    topic: "Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)",
+                    question: "The employee was accused ______ leaking confidential data to the press.",
+                    options: ["for", "of", "with", "about"],
+                    correct: "of",
+                    explanation: "Preposizione dipendente fissa: 'accuse someone of (doing) something'."
+                },
+                {
+                    level: "B2",
+                    topic: "Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)",
+                    question: "The faster you drive, ______ fuel your car consumes.",
+                    options: ["the most", "the more", "more", "as much"],
+                    correct: "the more",
+                    explanation: "Comparativo correlativo ('Più... più...'): 'The + comparativo..., the + comparativo...' (The faster..., the more...)."
+                },
+                {
+                    level: "B2",
+                    topic: "Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)",
+                    question: "Fortunately, it wasn't a serious accident and ______ damage was done to the vehicle.",
+                    options: ["few", "a few", "little", "light"],
+                    correct: "little",
+                    explanation: "'Damage' è un sostantivo non numerabile (uncountable): per dire 'poco/quasi nessun danno' si usa 'little'."
+                },
+                {
+                    level: "B2",
+                    topic: "Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)",
+                    question: "I left my previous job because I had no ______ to travel abroad.",
+                    options: ["possibility", "opportunity", "occasion", "place"],
+                    correct: "opportunity",
+                    explanation: "Falso amico classico: in inglese 'avere l'occasione/possibilità di fare qualcosa' si traduce con 'have the opportunity/chance to', non 'possibility'."
+                },
+                {
+                    level: "B2",
+                    topic: "Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)",
+                    question: "Before boarding the aircraft, please make sure you ______ your seat belt securely.",
+                    options: ["tie", "fasten", "lock", "bind"],
+                    correct: "fasten",
+                    explanation: "Collocation fissa: con le cinture di sicurezza (seat belts) si usano sempre 'fasten' (allacciare) e 'unfasten' (slacciare)."
+                },
+                {
+                    level: "C1",
+                    topic: "Passive Voice (all tenses) & Causatives (have/get something done)",
+                    question: "The suspect is believed ______ the country using a forged passport.",
+                    options: ["to leave", "to have left", "having left", "that he left"],
+                    correct: "to have left",
+                    explanation: "Passivo impersonale C1 riferito a un'azione già avvenuta nel passato: 'is believed + to have + participio passato'."
+                },
+                {
+                    level: "C1",
+                    topic: "Relative Clauses (Defining, Non-defining, who, which, whose, where, that)",
+                    question: "There were twenty applicants for the post, none of ______ met all the criteria.",
+                    options: ["who", "whom", "which", "that"],
+                    correct: "whom",
+                    explanation: "Dopo una preposizione ('none of', 'all of', 'most of') riferita a persone si usa obbligatoriamente 'whom'."
+                },
+                {
+                    level: "C2",
+                    topic: "Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)",
+                    question: "______ exhausted she felt after the overnight flight, she went straight to the conference.",
+                    options: ["Despite", "However", "Although", "Nevertheless"],
+                    correct: "However",
+                    explanation: "'However + aggettivo/avverbio + soggetto + verbo' significa 'Per quanto... / Sebbene...' (livello C1-C2)."
+                }
+            ];
+
+            let questionsBank = [];
+            let seenQuestionsHistory = new Set();
+            let currentIndex = 0;
+            let scoreCorrect = 0;
+            let scoreTotal = 0;
+            let mistakes = [];
+            let hasAnsweredCurrent = false;
+            let timerInterval = null;
+            let remainingSeconds = 0;
+
+            // Riferimenti DOM Quiz & Personalizzazione
+            const settingsPanel = document.getElementById('quiz-settings-panel');
+            const cfgDifficulty = document.getElementById('cfg-difficulty');
+            const levelLockHint = document.getElementById('level-lock-hint');
+            const btnToggleSettings = document.getElementById('btn-toggle-settings');
+            const btnCloseSettings = document.getElementById('btn-close-settings');
+            const btnSelectAllTopics = document.getElementById('btn-select-all-topics');
+            const btnGenerateQuiz = document.getElementById('btn-generate-quiz');
+            const btnGenerateMoreEnd = document.getElementById('btn-generate-more-end');
+            const btnQuickFocusMistakes = document.getElementById('btn-quick-focus-mistakes');
+            const btnEndFocusMistakes = document.getElementById('btn-end-focus-mistakes');
+            const cfgFocusMistakes = document.getElementById('cfg-focus-mistakes');
+            const weakTopicsBadges = document.getElementById('weak-topics-badges');
+            const manualTopicsWrapper = document.getElementById('manual-topics-wrapper');
+            const cfgWarning = document.getElementById('cfg-warning');
+
+            const quizLoading = document.getElementById('quiz-loading');
+            const loadingTitle = document.getElementById('loading-title');
+            const loadingSubtitle = document.getElementById('loading-subtitle');
+            const quizCardContainer = document.getElementById('quiz-card-container');
+            const quizEndBanner = document.getElementById('quiz-end-banner');
+            const quizEndSummary = document.getElementById('quiz-end-summary');
+
+            const qTopicBadge = document.getElementById('q-topic-badge');
+            const qCounter = document.getElementById('q-counter');
+            const qText = document.getElementById('q-text');
+            const qOptions = document.getElementById('q-options');
+            const qFeedback = document.getElementById('q-feedback');
+            const btnNext = document.getElementById('btn-next-question');
+
+            const statCorrect = document.getElementById('stat-correct');
+            const statTotal = document.getElementById('stat-total');
+            const statErrors = document.getElementById('stat-errors');
+            const headerScoreBadge = document.getElementById('header-score-badge');
+            const errorsPill = document.getElementById('errors-pill');
+            const mistakesList = document.getElementById('mistakes-list');
+
+            const timerBadge = document.getElementById('timer-badge');
+            const timerDisplay = document.getElementById('timer-display');
+
+            const btnResetAll = document.getElementById('btn-reset-all');
+            const resetConfirmBar = document.getElementById('reset-confirm-bar');
+            const btnConfirmReset = document.getElementById('btn-confirm-reset');
+            const btnCancelReset = document.getElementById('btn-cancel-reset');
+            const resetToast = document.getElementById('reset-toast');
+            const resetToastMsg = document.getElementById('reset-toast-msg');
+            const closeToast = document.getElementById('close-toast');
+
+            function showToast(msg) {
+                resetToastMsg.textContent = msg;
+                resetToast.classList.remove('hidden');
+            }
+
+            // Toggle pannello Personalizza
+            btnToggleSettings.addEventListener('click', () => {
+                settingsPanel.classList.toggle('hidden');
+            });
+
+            btnCloseSettings.addEventListener('click', () => {
+                settingsPanel.classList.add('hidden');
+            });
+
+            // Gestione Ripasso Mirato sugli errori
+            function updateWeakTopicsUI() {
+                const uniqueWeakTopics = [...new Set(mistakes.map(m => m.topic))];
+                if (uniqueWeakTopics.length > 0) {
+                    btnQuickFocusMistakes.classList.remove('hidden');
+                    btnEndFocusMistakes.classList.remove('hidden');
+                    weakTopicsBadges.classList.remove('hidden');
+                    weakTopicsBadges.innerHTML = uniqueWeakTopics.map(t =>
+                        `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-medium">${t}</span>`
+                    ).join('');
+                } else {
+                    btnQuickFocusMistakes.classList.add('hidden');
+                    btnEndFocusMistakes.classList.add('hidden');
+                    weakTopicsBadges.classList.add('hidden');
+                    weakTopicsBadges.innerHTML = '';
+                    cfgFocusMistakes.checked = false;
+                    manualTopicsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                }
+            }
+
+            cfgFocusMistakes.addEventListener('change', () => {
+                if (cfgFocusMistakes.checked) {
+                    manualTopicsWrapper.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    manualTopicsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                }
+            });
+
+            // Seleziona tutti gli argomenti (solo tra quelli sbloccati per il livello corrente)
+            btnSelectAllTopics.addEventListener('click', () => {
+                cfgFocusMistakes.checked = false;
+                manualTopicsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                const unlockedCbs = Array.from(document.querySelectorAll('.topic-cb')).filter(cb => !cb.disabled);
+                const allChecked = unlockedCbs.every(cb => cb.checked);
+                unlockedCbs.forEach(cb => cb.checked = !allChecked);
+                btnSelectAllTopics.textContent = allChecked ? 'Seleziona tutti' : 'Deseleziona tutti';
+            });
+
+            // Blocco/Sblocco progressivo degli argomenti in base alla difficoltà CEFR (A2 -> C2)
+            const levelRank = {
+                'A2': 1,
+                'B1': 2,
+                'B1-B2': 3,
+                'B2': 4,
+                'C1': 5,
+                'C2': 6
+            };
+
+            function updateTopicsByDifficulty(autoCheckNewlyUnlocked = false) {
+                const selectedLevel = cfgDifficulty.value;
+                const currentRank = levelRank[selectedLevel] || 4;
+                const topicItems = document.querySelectorAll('.topic-item');
+                let lockedCount = 0;
+
+                topicItems.forEach(item => {
+                    const minLevel = item.getAttribute('data-min-level') || 'A2';
+                    const minRank = levelRank[minLevel] || 1;
+                    const cb = item.querySelector('.topic-cb');
+                    const wasDisabled = cb.disabled;
+
+                    if (currentRank < minRank) {
+                        lockedCount++;
+                        cb.disabled = true;
+                        cb.checked = false;
+                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/40 border border-slate-800/50 opacity-45 cursor-not-allowed transition-all';
+                    } else {
+                        cb.disabled = false;
+                        if (autoCheckNewlyUnlocked && wasDisabled) {
+                            cb.checked = true;
+                        }
+                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all';
+                    }
+                });
+
+                if (lockedCount > 0) {
+                    levelLockHint.textContent = `Livello ${selectedLevel}: ${lockedCount} ${lockedCount === 1 ? 'argomento avanzato bloccato' : 'argomenti avanzati bloccati'}. Scegli C1 o C2 per sbloccarli tutti.`;
+                } else {
+                    levelLockHint.textContent = `Livello ${selectedLevel}: tutti i 15 argomenti (inclusi C1 e C2) sono sbloccati!`;
+                }
+
+                const unlockedCbs = Array.from(document.querySelectorAll('.topic-cb')).filter(cb => !cb.disabled);
+                const allChecked = unlockedCbs.length > 0 && unlockedCbs.every(cb => cb.checked);
+                btnSelectAllTopics.textContent = allChecked ? 'Deseleziona tutti' : 'Seleziona tutti';
+            }
+
+            cfgDifficulty.addEventListener('change', () => updateTopicsByDifficulty(true));
+            updateTopicsByDifficulty(false);
+
+            // Timer
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function startTimer(minutes) {
+                stopTimer();
+                if (!minutes || minutes <= 0) {
+                    timerBadge.classList.add('hidden');
+                    return;
+                }
+                remainingSeconds = minutes * 60;
+                timerBadge.classList.remove('hidden');
+                updateTimerDisplay();
+
+                timerInterval = setInterval(() => {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                    if (remainingSeconds <= 0) {
+                        stopTimer();
+                        showEndSummary("Tempo scaduto! Puoi generare un nuovo set di domande o rivedere gli errori.");
+                    }
+                }, 1000);
+            }
+
+            function updateTimerDisplay() {
+                const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+                const secs = Math.max(0, remainingSeconds) % 60;
+                timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            // Chiamata a Gemini API per generare domande inedite
+            async function fetchNewQuestionsFromAI(numQuestions, difficulty, topics, isMistakeFocus, mistakeExamples) {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const previousSentences = Array.from(seenQuestionsHistory).slice(-25).join(" | ");
+                let focusPrompt = "";
+                if (isMistakeFocus && mistakeExamples.length > 0) {
+                    const samples = mistakeExamples.slice(-6).map(m => `"${m.question}" (Topic: ${m.topic})`).join("; ");
+                    focusPrompt = `CRITICAL FOCUS MODE: The student is struggling specifically with these grammar structures/topics: ${topics.join(", ")}. Here are exact examples they got wrong: ${samples}. Generate brand new, fresh sentences testing the EXACT SAME grammar rules and traps so they can master their weak areas.`;
+                } else {
+                    focusPrompt = `Topics to cover evenly: ${topics.join(", ")}.`;
+                }
+
+                const systemPrompt = `You are an expert Cambridge / University CLA English placement test creator. Generate exactly ${numQuestions} brand-new, unique multiple-choice fill-in-the-blank grammar questions at level ${difficulty}.
+${focusPrompt}
+Rules:
+- Each sentence must have a clear gap marked with "______" and exactly 4 distinct options.
+- Explanations must be concise, clear, and written in Italian explaining the exact grammar rule or time marker.
+- NEVER repeat or closely paraphrase any of these already-used sentences: ${previousSentences || "none"}.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: `Generate ${numQuestions} completely new ${difficulty} English grammar questions now.` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    topic: { type: "STRING" },
+                                    question: { type: "STRING" },
+                                    options: {
+                                        type: "ARRAY",
+                                        items: { type: "STRING" }
+                                    },
+                                    correct: { type: "STRING" },
+                                    explanation: { type: "STRING" }
+                                },
+                                required: ["topic", "question", "options", "correct", "explanation"]
+                            }
+                        }
+                    }
+                };
+
+                const delays = [1000, 2000, 4000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error("HTTP " + response.status);
+                        const result = await response.json();
+                        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText) throw new Error("Empty response");
+                        const parsed = JSON.parse(rawText);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            return parsed.filter(q => q.options && q.options.length === 4 && q.options.includes(q.correct));
+                        }
+                    } catch (err) {
+                        if (attempt === delays.length) return null;
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    }
+                }
+                return null;
+            }
+
+            // Avvia nuova generazione
+            async function generateAndStartQuiz(forceMistakeMode = false) {
+                if (forceMistakeMode && mistakes.length > 0) {
+                    cfgFocusMistakes.checked = true;
+                    manualTopicsWrapper.classList.add('opacity-40', 'pointer-events-none');
+                }
+
+                const isMistakeFocus = cfgFocusMistakes.checked;
+                const numQuestions = parseInt(document.getElementById('cfg-num-questions').value, 10) || 10;
+                const difficulty = document.getElementById('cfg-difficulty').value;
+                const timerMinutes = parseInt(document.getElementById('cfg-timer').value, 10) || 0;
+
+                let topicsToUse = [];
+                if (isMistakeFocus) {
+                    topicsToUse = [...new Set(mistakes.map(m => m.topic))];
+                    if (topicsToUse.length === 0) {
+                        cfgWarning.textContent = "Non ci sono ancora errori registrati da ripassare.";
+                        cfgWarning.classList.remove('hidden');
+                        return;
+                    }
+                } else {
+                    topicsToUse = Array.from(document.querySelectorAll('.topic-cb:checked')).map(cb => cb.value);
+                    if (topicsToUse.length === 0) {
+                        cfgWarning.textContent = "Seleziona almeno un argomento.";
+                        cfgWarning.classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                cfgWarning.classList.add('hidden');
+                settingsPanel.classList.add('hidden');
+                quizEndBanner.classList.add('hidden');
+                quizCardContainer.classList.add('hidden');
+
+                if (isMistakeFocus) {
+                    loadingTitle.textContent = "Preparazione Ripasso Mirato sugli errori...";
+                    loadingSubtitle.textContent = `Sto creando ${numQuestions} nuove varianti sugli argomenti in cui hai avuto difficoltà.`;
+                } else {
+                    loadingTitle.textContent = "Creazione domande inedite in corso...";
+                    loadingSubtitle.textContent = `Sto preparando ${numQuestions} frasi nuove su misura sugli argomenti selezionati.`;
+                }
+                quizLoading.classList.remove('hidden');
+
+                const generated = await fetchNewQuestionsFromAI(numQuestions, difficulty, topicsToUse, isMistakeFocus, mistakes);
+
+                quizLoading.classList.add('hidden');
+                quizCardContainer.classList.remove('hidden');
+
+                if (generated && generated.length > 0) {
+                    questionsBank = generated.slice(0, numQuestions);
+                    questionsBank.forEach(q => seenQuestionsHistory.add(q.question));
+                } else {
+                    const allowedLevels = difficulty === 'A2' ? ['A2'] :
+                                          difficulty === 'B1' ? ['B1'] :
+                                          difficulty === 'B1-B2' ? ['B1', 'B2'] :
+                                          difficulty === 'C1' ? ['C1'] :
+                                          difficulty === 'C2' ? ['C2', 'C1'] : ['B2'];
+
+                    let matchingPool = fallbackQuestions.filter(q =>
+                        allowedLevels.includes(q.level || 'B2') &&
+                        topicsToUse.some(t =>
+                            q.topic.toLowerCase().includes(t.toLowerCase()) ||
+                            t.toLowerCase().includes(q.topic.toLowerCase())
+                        )
+                    );
+                    if (difficulty === 'C2') {
+                        matchingPool.sort((a, b) => (a.level === 'C2' ? -1 : 1));
+                    }
+                    if (matchingPool.length === 0) {
+                        matchingPool = fallbackQuestions.filter(q => allowedLevels.includes(q.level || 'B2'));
+                    }
+                    if (matchingPool.length === 0) {
+                        matchingPool = [...fallbackQuestions];
+                    }
+
+                    let unseenPool = matchingPool.filter(q => !seenQuestionsHistory.has(q.question));
+                    if (unseenPool.length < numQuestions) {
+                        const remainingPool = matchingPool
+                            .filter(q => seenQuestionsHistory.has(q.question))
+                            .sort(() => Math.random() - 0.5);
+                        unseenPool = [...unseenPool.sort(() => Math.random() - 0.5), ...remainingPool];
+                    } else {
+                        unseenPool = unseenPool.sort(() => Math.random() - 0.5);
+                    }
+
+                    if (unseenPool.length < numQuestions) {
+                        const extraPool = fallbackQuestions
+                            .filter(q => !unseenPool.includes(q))
+                            .sort(() => Math.random() - 0.5);
+                        unseenPool = [...unseenPool, ...extraPool];
+                    }
+
+                    questionsBank = unseenPool.slice(0, numQuestions);
+                    questionsBank.forEach(q => seenQuestionsHistory.add(q.question));
+                }
+
+                currentIndex = 0;
+                startTimer(timerMinutes);
+                renderQuestion();
+            }
+
+            btnGenerateQuiz.addEventListener('click', () => generateAndStartQuiz(false));
+            btnGenerateMoreEnd.addEventListener('click', () => generateAndStartQuiz(false));
+            btnQuickFocusMistakes.addEventListener('click', () => generateAndStartQuiz(true));
+            btnEndFocusMistakes.addEventListener('click', () => generateAndStartQuiz(true));
+
+            // Aggiorna contatori UI
+            function updateStatsUI() {
+                statCorrect.textContent = scoreCorrect;
+                statTotal.textContent = scoreTotal;
+                statErrors.textContent = mistakes.length;
+                headerScoreBadge.textContent = `${scoreCorrect}/${scoreTotal}`;
+                errorsPill.textContent = `${mistakes.length} ${mistakes.length === 1 ? 'errore' : 'errori'}`;
+                renderMistakesList();
+                updateWeakTopicsUI();
+            }
+
+            // Renderizza lista errori
+            function renderMistakesList() {
+                if (mistakes.length === 0) {
+                    mistakesList.innerHTML = `
+                        <div class="text-center py-8 text-sm text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800/80">
+                            Nessun errore registrato finora. Ottimo inizio!
+                        </div>
+                    `;
+                    return;
+                }
+
+                mistakesList.innerHTML = mistakes.map((m, idx) => `
+                    <div class="p-4 rounded-2xl bg-slate-950 border border-rose-900/40 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-rose-400">Errore #${idx + 1} • ${m.topic}</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-200">${m.question}</p>
+                        <div class="flex flex-wrap gap-3 text-xs pt-1">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-800/50 text-rose-300">
+                                Tua risposta: <strong>${m.chosen}</strong>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-800/50 text-emerald-300">
+                                Corretta: <strong>${m.correct}</strong>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">
+                            ${m.explanation}
+                        </p>
+                    </div>
+                `).join('');
+            }
+
+            function showEndSummary(customMessage) {
+                stopTimer();
+                quizEndBanner.classList.remove('hidden');
+                quizEndSummary.textContent = customMessage || `Hai completato questa serie da ${questionsBank.length} domande! Punteggio totale sessione: ${scoreCorrect} su ${scoreTotal}.`;
+                btnNext.classList.add('hidden');
+                updateWeakTopicsUI();
+            }
+
+            // Renderizza domanda corrente
+            function renderQuestion() {
+                hasAnsweredCurrent = false;
+                qFeedback.classList.add('hidden');
+                quizEndBanner.classList.add('hidden');
+                btnNext.classList.add('hidden');
+
+                const q = questionsBank[currentIndex];
+                qTopicBadge.textContent = q.topic;
+                qCounter.textContent = `Domanda ${currentIndex + 1} di ${questionsBank.length}`;
+                qText.textContent = q.question;
+
+                qOptions.innerHTML = '';
+                q.options.forEach((opt, i) => {
+                    const letter = String.fromCharCode(65 + i);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-800/70 transition-all flex items-center gap-3 text-sm sm:text-base font-medium text-slate-200';
+                    btn.innerHTML = `
+                        <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">${letter}</span>
+                        <span>${opt}</span>
+                    `;
+                    btn.addEventListener('click', () => handleAnswer(opt, btn));
+                    qOptions.appendChild(btn);
+                });
+            }
+
+            // Gestione risposta utente
+            function handleAnswer(selectedOption, clickedBtn) {
+                if (hasAnsweredCurrent) return;
+                hasAnsweredCurrent = true;
+
+                const q = questionsBank[currentIndex];
+                const isCorrect = selectedOption === q.correct;
+                scoreTotal++;
+
+                const allBtns = qOptions.querySelectorAll('.option-btn');
+                allBtns.forEach(b => {
+                    b.disabled = true;
+                    const text = b.querySelectorAll('span')[1].textContent;
+                    if (text === q.correct) {
+                        b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500 text-emerald-200 flex items-center gap-3 text-sm sm:text-base font-semibold';
+                    } else if (b === clickedBtn && !isCorrect) {
+                        b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-rose-950/60 border border-rose-500 text-rose-200 flex items-center gap-3 text-sm sm:text-base font-semibold';
+                    } else {
+                        b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-slate-950/50 border border-slate-800/60 text-slate-500 flex items-center gap-3 text-sm sm:text-base opacity-60';
+                    }
+                });
+
+                if (isCorrect) {
+                    scoreCorrect++;
+                    qFeedback.className = 'p-4 rounded-2xl border border-emerald-700/60 bg-emerald-950/40 text-emerald-200 mb-6 text-sm leading-relaxed';
+                    qFeedback.innerHTML = `<strong class="text-emerald-400">Corretto!</strong> ${q.explanation}`;
+                } else {
+                    mistakes.push({
+                        topic: q.topic,
+                        question: q.question,
+                        chosen: selectedOption,
+                        correct: q.correct,
+                        explanation: q.explanation
+                    });
+                    qFeedback.className = 'p-4 rounded-2xl border border-rose-700/60 bg-rose-950/40 text-rose-200 mb-6 text-sm leading-relaxed';
+                    qFeedback.innerHTML = `<strong class="text-rose-400">Attenzione:</strong> la risposta corretta era <strong>${q.correct}</strong>. ${q.explanation}`;
+                }
+
+                qFeedback.classList.remove('hidden');
+                updateStatsUI();
+
+                if (currentIndex + 1 < questionsBank.length) {
+                    btnNext.textContent = 'Prossima Domanda →';
+                    btnNext.classList.remove('hidden');
+                } else {
+                    showEndSummary();
+                }
+            }
+
+            btnNext.addEventListener('click', () => {
+                if (currentIndex + 1 < questionsBank.length) {
+                    currentIndex++;
+                    renderQuestion();
+                }
+            });
+
+            // ==========================================
+            // 4. PULSANTE AZZERA TUTTO PUNTEGGIO ED ERRORI
+            // ==========================================
+            btnResetAll.addEventListener('click', () => {
+                resetConfirmBar.classList.remove('hidden');
+            });
+
+            btnCancelReset.addEventListener('click', () => {
+                resetConfirmBar.classList.add('hidden');
+            });
+
+            closeToast.addEventListener('click', () => {
+                resetToast.classList.add('hidden');
+            });
+
+            btnConfirmReset.addEventListener('click', async () => {
+                scoreCorrect = 0;
+                scoreTotal = 0;
+                mistakes = [];
+                seenQuestionsHistory.clear();
+                hasAnsweredCurrent = false;
+                stopTimer();
+
+                resetConfirmBar.classList.add('hidden');
+                updateStatsUI();
+                showToast('Punteggio ed errori azzerati con successo! Genero nuove domande...');
+                await generateAndStartQuiz(false);
+            });
+
+            // Inizializzazione iniziale
+            questionsBank = fallbackQuestions.filter(q => q.level === 'B2').sort(() => Math.random() - 0.5).slice(0, 10);
+            questionsBank.forEach(q => seenQuestionsHistory.add(q.question));
+            updateStatsUI();
+            renderQuestion();
+        });
+    </script>
+</body>
+</html>

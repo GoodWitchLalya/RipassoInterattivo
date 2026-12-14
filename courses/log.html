@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logica e Teoria dell'Argomentazione — Appunti e Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    // Configurazione colori e font per il dark theme del portale
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090b10',
+            surface: '#111520',
+            surfaceLight: '#181e2e',
+            borderDark: '#232b40',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #090b10;
+      color: #e2e8f0;
+    }
+    body {
+      background-color: #090b10;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.13), transparent),
+        radial-gradient(ellipse 50% 40% at 95% 20%, rgba(139, 92, 246, 0.08), transparent);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .lesson-card {
+      background: linear-gradient(180deg, rgba(24, 30, 46, 0.65) 0%, rgba(17, 21, 32, 0.92) 100%);
+      border: 1px solid rgba(51, 65, 95, 0.55);
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.65);
+    }
+    .lesson-hero {
+      background:
+        radial-gradient(120% 100% at 100% 0%, rgba(16, 185, 129, 0.15) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(24, 30, 46, 0.9) 0%, rgba(17, 21, 32, 0.98) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+    }
+    .subpage-panel {
+      display: none;
+      animation: fadeInSubpage 0.22s ease-out;
+    }
+    .subpage-panel.active {
+      display: block;
+    }
+    @keyframes fadeInSubpage {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tts-active-block {
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tts-word-highlight {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.45), rgba(5, 150, 105, 0.55));
+      color: #ffffff;
+      border-radius: 5px;
+      padding: 1px 4px;
+      margin: 0 -2px;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+      transition: background 0.08s ease, color 0.08s ease;
+    }
+    body.tts-interactive-reading .subpage-panel.active :is(h1, h2, h3, p, li, .grid > div) {
+      cursor: pointer;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2638;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2e3a54;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-200 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- POPUP DI NOTIFICA -->
+  <div id="apikey-status-popup" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] hidden max-w-md w-[92vw] rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-start gap-3">
+      <span id="apikey-popup-dot" class="mt-1.5 h-2.5 w-2.5 rounded-full shrink-0"></span>
+      <div class="flex-1 min-w-0">
+        <div id="apikey-popup-title" class="text-xs font-bold uppercase tracking-wider"></div>
+        <p id="apikey-popup-msg" class="text-xs text-slate-200 mt-0.5 leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="hideApiKeyPopup()" aria-label="Chiudi notifica" class="text-slate-400 hover:text-white text-xs font-mono px-1.5 py-0.5 rounded-lg">✕</button>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIORE FISSA -->
+  <header class="sticky top-0 z-30 bg-obsidian/85 backdrop-blur-xl border-b border-borderDark/80">
+    <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="sidebar-toggle-btn" type="button" onclick="toggleSidebar()" aria-label="Apri o chiudi menù lezioni" class="p-2 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="../index.html" class="flex h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 items-center justify-center text-white font-mono font-extrabold text-xs shadow-lg shadow-emerald-950/60 shrink-0 hover:brightness-110 transition" title="Home del Portale">
+          UNI
+        </a>
+        <div class="min-w-0">
+          <div class="text-[11px] font-mono text-emerald-400 truncate">Logica e Teoria dell'Argomentazione</div>
+          <div id="active-breadcrumb" class="text-xs sm:text-sm font-semibold text-white truncate">Panoramica del Corso</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Controlli sintesi vocale -->
+        <div id="tts-controls-bar" class="hidden sm:flex items-center gap-1 bg-surface border border-borderDark rounded-xl px-2 py-1">
+          <button id="tts-play-btn" type="button" onclick="toggleLessonAudio()" title="Ascolta o metti in pausa la pagina" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-surfaceLight text-xs font-medium text-slate-200 transition">
+            <span id="tts-play-icon">🔊</span>
+            <span id="tts-play-label">Ascolta</span>
+          </button>
+          <button id="tts-stop-btn" type="button" onclick="stopLessonAudio()" title="Ferma lettura" class="hidden px-1.5 py-1 rounded-lg hover:bg-surfaceLight text-xs text-rose-300 transition">
+            ⏹
+          </button>
+          <select id="tts-voice-select" onchange="updateTtsVoice()" title="Scegli voce" class="max-w-[125px] bg-obsidian border border-borderDark rounded-lg px-1.5 py-0.5 text-[11px] text-slate-300 outline-none truncate">
+            <option value="">Voce auto</option>
+          </select>
+          <select id="tts-rate-select" onchange="updateTtsRate()" title="Velocità lettura" class="bg-obsidian border border-borderDark rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-300 outline-none">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2x</option>
+          </select>
+          <button id="tts-open-tab-btn" type="button" onclick="openStandaloneTabForAudio()" title="Apri la pagina in una scheda autonoma se l'anteprima blocca l'audio" class="hidden px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] font-medium text-amber-200 transition">
+            Apri scheda ↗
+          </button>
+        </div>
+
+        <!-- Pulsante API Key con spia di stato condivisa -->
+        <button id="navbar-apikey-btn" type="button" onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-medium text-slate-200 transition">
+          <span class="flex items-center gap-1" title="Stato Gemini / ElevenLabs">
+            <span id="navbar-gemini-dot" title="Gemini API" class="h-2 w-2 rounded-full bg-slate-500"></span>
+            <span id="navbar-eleven-dot" title="ElevenLabs API" class="h-2 w-2 rounded-full bg-slate-500"></span>
+          </span>
+          <span id="navbar-apikey-label">AI API Keys</span>
+        </button>
+
+        <!-- Pulsante Quiz / Lezioni -->
+        <button id="navbar-quiz-toggle-btn" type="button" onclick="toggleQuizPage()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-lg shadow-emerald-950/50">
+          Quiz
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- OVERLAY MOBILE PER LA SIDEBAR -->
+  <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 z-30 bg-black/70 hidden lg:hidden"></div>
+
+  <!-- LAYOUT PRINCIPALE (SIDEBAR + CONTENUTO) -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+
+    <!-- SIDEBAR DI NAVIGAZIONE LEZIONI -->
+    <aside id="course-sidebar" class="fixed lg:sticky top-16 left-0 z-40 lg:z-10 h-[calc(100vh-4rem)] w-72 shrink-0 bg-surface border-r border-borderDark flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="p-3.5 border-b border-borderDark space-y-2.5">
+        <a href="../index.html" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-emerald-300 transition">
+          <span>← Tutte le Materie</span>
+        </a>
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Programma Corso</span>
+          <span id="sidebar-loaded-count" class="text-[11px] font-mono text-slate-400">0 Lezioni</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="sidebar-search" type="text" oninput="renderSidebarList()" placeholder="Filtra lezioni..." class="w-full bg-obsidian border border-borderDark focus:border-emerald-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+          <button type="button" onclick="filterSidebarMode('all')" id="filter-btn-all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition">Tutte</button>
+          <button type="button" onclick="filterSidebarMode('ready')" id="filter-btn-ready" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-obsidian text-slate-400 border border-borderDark hover:text-white transition">Pronte</button>
+        </div>
+      </div>
+
+      <nav id="sidebar-lesson-list" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <!-- Popolato dinamicamente via JS -->
+      </nav>
+
+      <div class="p-3 border-t border-borderDark text-[11px] text-slate-500 flex items-center justify-between">
+        <span>UniCa • Scienze della Com.</span>
+        <button type="button" onclick="navigateTo('overview')" class="text-emerald-400 hover:text-emerald-300 font-medium">Indice</button>
+      </div>
+    </aside>
+
+    <!-- AREA CONTENUTI (SOTTOPAGINE) -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8 pb-28">
+
+      <!-- Barra audio compatta per schermi mobile -->
+      <div id="tts-mobile-bar" class="sm:hidden mb-4 flex flex-wrap items-center justify-between gap-2 bg-surface border border-borderDark rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center gap-2">
+          <button id="tts-mobile-play-btn" type="button" onclick="toggleLessonAudio()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
+            <span id="tts-mobile-icon">🔊</span>
+            <span id="tts-mobile-label">Ascolta pagina</span>
+          </button>
+          <button id="tts-mobile-stop-btn" type="button" onclick="stopLessonAudio()" class="hidden px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderDark text-xs font-semibold text-rose-300">
+            Stop
+          </button>
+          <button id="tts-mobile-open-tab-btn" type="button" onclick="openStandaloneTabForAudio()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-200">
+            Scheda ↗
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="tts-mobile-voice-select" onchange="updateTtsVoice(true)" title="Scegli voce" class="max-w-[110px] bg-obsidian border border-borderDark rounded-xl px-2 py-1 text-xs text-slate-300 outline-none truncate">
+            <option value="">Voce auto</option>
+          </select>
+          <select id="tts-mobile-rate-select" onchange="updateTtsRate(true)" title="Velocità lettura" class="bg-obsidian border border-borderDark rounded-xl px-2 py-1 text-xs font-mono text-slate-300 outline-none">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SOTTOPAGINA 00: PANORAMICA DEL CORSO                      -->
+      <!-- ========================================================= -->
+      <section id="overview" class="subpage-panel active space-y-6">
+        <div class="lesson-hero rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">A.A. 2026–2027</span>
+            <span class="px-2.5 py-1 rounded-full bg-obsidian text-slate-400 border border-borderDark">UniCa • Scienze della Comunicazione</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pagina predisposta • Nessuna lezione caricata</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Logica e Teoria dell'Argomentazione</h1>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            Area didattica del corso di <strong class="text-white">Logica e Teoria dell'Argomentazione</strong>. Questa pagina è attualmente vuota e pronta per accogliere gli appunti delle lezioni, gli schemi di ragionamento, i diagrammi concettuali e le domande di verifica man mano che verranno aggiunti.
+          </p>
+        </div>
+
+        <div id="overview-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Popolato via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- CONTENITORE DINAMICO DELLE LEZIONI                        -->
+      <!-- ========================================================= -->
+      <div id="lessons-dynamic-mount"></div>
+
+      <!-- ========================================================= -->
+      <!-- SOTTOPAGINA QUIZ DI VERIFICA                              -->
+      <!-- ========================================================= -->
+      <section id="quiz-page" class="subpage-panel space-y-6">
+        <div class="lesson-hero rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Verifica delle conoscenze</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Quiz di Logica e Teoria dell'Argomentazione</h1>
+            </div>
+            <button type="button" onclick="returnFromQuiz()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">
+              ← Torna al corso
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian border border-borderDark space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-200">Seleziona una o più lezioni per il quiz:</span>
+              <div class="flex items-center gap-2 text-[11px]">
+                <button type="button" onclick="selectAllQuizLessons()" class="text-emerald-400 hover:text-emerald-300 font-medium">Tutte</button>
+                <span class="text-slate-600">•</span>
+                <button type="button" onclick="clearAllQuizLessons()" class="text-slate-400 hover:text-white font-medium">Deseleziona</button>
+              </div>
+            </div>
+            <div id="quiz-lesson-chips" class="flex flex-wrap gap-1.5">
+              <!-- Popolato via JS -->
+            </div>
+          </div>
+
+          <div id="ai-quiz-controls" class="hidden p-4 rounded-2xl bg-obsidian border border-emerald-500/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-emerald-300">✦ Generatore Quiz AI (basato sulle lezioni selezionate)</div>
+              <button type="button" onclick="resetToBaseQuiz()" class="text-[11px] text-slate-400 hover:text-white underline">Ripristina quiz base</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="ai-quiz-count" class="bg-surface border border-borderDark rounded-xl px-3 py-2 text-xs text-slate-200 outline-none">
+                <option value="5">5 domande</option>
+                <option value="8">8 domande</option>
+                <option value="10">10 domande</option>
+              </select>
+              <button id="generate-ai-quiz-btn" type="button" onclick="generateAiQuizQuestions()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                Genera quiz sulle lezioni scelte
+              </button>
+            </div>
+            <div id="ai-quiz-feedback" class="hidden text-xs text-slate-400"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-borderDark">
+            <div id="quiz-score-display" class="text-xs sm:text-sm font-semibold text-slate-300">Nessuna domanda disponibile al momento</div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="clearQuizSelection()" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">Azzera risposte</button>
+              <button type="button" onclick="checkQuizScore()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">Verifica punteggio</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-questions-container" class="space-y-4">
+          <!-- Popolato via JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- BARRA INFERIORE MOBILE -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-xl border-t border-borderDark px-3 py-2 flex items-center justify-around text-xs">
+    <a href="../index.html" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="font-mono text-sm">⌂</span>
+      <span class="text-[11px] font-medium">Materie</span>
+    </a>
+    <button type="button" onclick="navigateTo('overview')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="font-mono text-sm">☰</span>
+      <span class="text-[11px] font-medium">Indice</span>
+    </button>
+    <button type="button" onclick="toggleQuizPage()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-300 hover:text-emerald-200 transition">
+      <span class="font-mono text-sm">✦</span>
+      <span class="text-[11px] font-medium">Quiz</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODALE CONFIGURAZIONE GEMINI & ELEVENLABS API KEY         -->
+  <!-- ========================================================= -->
+  <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-surface border border-borderDark rounded-2xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Configura API Key (Gemini &amp; ElevenLabs)</h2>
+        <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Le chiavi vengono salvate nel browser e condivise su tutto il portale. Gemini attiva il Tutor e il Quiz AI; ElevenLabs attiva le voci naturali AI per l'ascolto delle lezioni.
+      </p>
+
+      <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
+        <label for="gemini-apikey-input" class="text-xs font-semibold text-slate-200">Gemini API Key (Quiz AI &amp; Tutor)</label>
+        <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+        <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+          <span>Stato: <strong id="modal-key-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="removeGeminiApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
+            <button id="save-gemini-btn" type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+              Salva e verifica
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
+        <label for="elevenlabs-apikey-input" class="text-xs font-semibold text-slate-200">ElevenLabs API Key (Lettore Vocale AI)</label>
+        <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+        <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+          <span>Stato: <strong id="modal-eleven-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="removeElevenLabsApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
+            <button id="save-eleven-btn" type="button" onclick="saveElevenLabsApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+              Salva e verifica
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TUTOR AI FLUTTUANTE (VISIBILE SOLO CON GEMINI API KEY ATTIVA)-->
+  <!-- ========================================================= -->
+  <button id="floating-ai-tutor-btn" type="button" onclick="toggleAiTutorDrawer()" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-40 items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-2xl shadow-emerald-950/80 transition">
+    <span>✦</span>
+    <span>Tutor Slide</span>
+  </button>
+
+  <div id="ai-tutor-drawer" class="fixed bottom-32 lg:bottom-20 right-5 z-40 hidden w-[92vw] max-w-sm bg-surface border border-borderDark rounded-2xl shadow-2xl overflow-hidden flex-col max-h-[70vh]">
+    <div class="px-4 py-3 bg-surfaceLight border-b border-borderDark flex items-center justify-between">
+      <div>
+        <div class="text-xs font-bold text-white">Tutor sulle Slide</div>
+        <div class="text-[10px] text-slate-400">Risposte basate sui contenuti caricati nel corso</div>
+      </div>
+      <button type="button" onclick="toggleAiTutorDrawer()" class="text-slate-400 hover:text-white text-xs">✕</button>
+    </div>
+
+    <div id="ai-tutor-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+      <div class="p-3 rounded-xl bg-obsidian border border-borderDark text-slate-300 leading-relaxed">
+        Nessuna lezione è stata ancora caricata per Logica e Teoria dell'Argomentazione. Appena aggiungerai i materiali, potrò aiutarti con spiegazioni e ripasso.
+      </div>
+    </div>
+
+    <form onsubmit="sendAiTutorMessage(event)" class="p-3 border-t border-borderDark bg-obsidian flex items-center gap-2">
+      <input id="ai-tutor-input" type="text" placeholder="Scrivi una domanda..." class="flex-1 bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+      <button id="ai-tutor-send-btn" type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+        Invia
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. PERSISTENZA CONDIVISA (LOCALSTORAGE + COOKIE PATH=/; SAMESITE=LAX)
+    // =========================================================================
+    const PORTAL_KEYS = {
+      geminiApiKey: 'unica_gemini_api_key',
+      elevenApiKey: 'unica_elevenlabs_api_key',
+      ttsVoice: 'unica_tts_voice',
+      ttsRate: 'unica_tts_rate'
+    };
+
+    function writeCookie(key, value, maxAgeSeconds = 31536000) {
+      try {
+        document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; max-age=${maxAgeSeconds}; path=/; SameSite=Lax`;
+      } catch {}
+    }
+
+    function readCookie(key) {
+      try {
+        const target = `${encodeURIComponent(key)}=`;
+        const parts = (document.cookie || '').split(';');
+        for (const part of parts) {
+          const trimmed = part.trim();
+          if (trimmed.startsWith(target)) {
+            return decodeURIComponent(trimmed.slice(target.length));
+          }
+        }
+      } catch {}
+      return '';
+    }
+
+    function deleteCookie(key) {
+      try {
+        document.cookie = `${encodeURIComponent(key)}=; max-age=0; path=/; SameSite=Lax`;
+      } catch {}
+    }
+
+    function setPortalData(key, value) {
+      const strVal = String(value ?? '');
+      try { localStorage.setItem(key, strVal); } catch {}
+      writeCookie(key, strVal);
+    }
+
+    function getPortalData(key) {
+      let lsVal = '';
+      try { lsVal = localStorage.getItem(key) || ''; } catch {}
+      if (lsVal) return lsVal;
+      const ckVal = readCookie(key);
+      if (ckVal) {
+        try { localStorage.setItem(key, ckVal); } catch {}
+        return ckVal;
+      }
+      return '';
+    }
+
+    function removePortalData(key) {
+      try { localStorage.removeItem(key); } catch {}
+      deleteCookie(key);
+    }
+
+    // =========================================================================
+    // 1. CATALOGO DEL CORSO (VUOTO — PREDISPOSTO PER L'INSERIMENTO LEZIONI)
+    // =========================================================================
+    const courseCatalog = [
+      { id: 'overview', num: '00', title: 'Panoramica del Corso', subtitle: 'In attesa di caricamento lezioni', breadcrumb: 'Panoramica del Corso', ready: true }
+    ];
+
+    const slideContextsByLesson = {};
+    const baseQuizQuestions = [];
+
+    let activeQuizQuestions = [...baseQuizQuestions];
+    let selectedQuizLessons = new Set(
+      courseCatalog.filter((l) => l.ready && l.id !== 'overview').map((l) => l.title)
+    );
+
+    // =========================================================================
+    // 2. STATO APPLICATIVO E NAVIGAZIONE SOTTOPAGINE
+    // =========================================================================
+    let currentSubpageId = 'overview';
+    let lastLessonSubpageId = 'overview';
+    let sidebarFilterMode = 'all';
+
+    function renderSidebarList() {
+      const container = document.getElementById('sidebar-lesson-list');
+      const countBadge = document.getElementById('sidebar-loaded-count');
+      const searchInput = document.getElementById('sidebar-search');
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+      const lessonItems = courseCatalog.filter((item) => item.id !== 'overview');
+      const readyLessonsCount = lessonItems.filter((item) => item.ready).length;
+      if (countBadge) {
+        countBadge.textContent = `${readyLessonsCount} / ${lessonItems.length} Lezioni`;
+      }
+
+      const filtered = courseCatalog.filter((item) => {
+        if (sidebarFilterMode === 'ready' && !item.ready) return false;
+        if (!query) return true;
+        return (
+          item.title.toLowerCase().includes(query) ||
+          item.subtitle.toLowerCase().includes(query) ||
+          item.num.includes(query)
+        );
+      });
+
+      let html = filtered
+        .map((item) => {
+          const isActive = item.id === currentSubpageId;
+          const baseClasses = isActive
+            ? 'bg-emerald-600/20 border-emerald-500/50 text-white'
+            : 'bg-transparent border-transparent text-slate-300 hover:bg-surfaceLight hover:text-white';
+          const badge = item.ready
+            ? '<span class="h-2 w-2 rounded-full bg-emerald-400 shrink-0" title="Contenuto disponibile"></span>'
+            : '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-obsidian text-slate-500 border border-borderDark shrink-0">In attesa</span>';
+
+          return `
+            <button type="button" onclick="navigateTo('${item.id}')" class="w-full text-left px-3 py-2.5 rounded-xl border ${baseClasses} flex items-center justify-between gap-2.5 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-obsidian border border-borderDark text-emerald-300 shrink-0">${item.num}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${item.title}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${item.subtitle}</div>
+                </div>
+              </div>
+              ${badge}
+            </button>
+          `;
+        })
+        .join('');
+
+      if (lessonItems.length === 0) {
+        html += `
+          <div class="mt-3 p-3.5 rounded-xl bg-obsidian/70 border border-borderDark/80 text-[11px] text-slate-400 leading-relaxed">
+            Nessuna lezione ancora caricata. Quando invierai le slide o gli appunti del corso, compariranno qui in ordine cronologico.
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function filterSidebarMode(mode) {
+      sidebarFilterMode = mode;
+      const btnAll = document.getElementById('filter-btn-all');
+      const btnReady = document.getElementById('filter-btn-ready');
+      if (mode === 'all') {
+        btnAll.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition';
+        btnReady.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-obsidian text-slate-400 border border-borderDark hover:text-white transition';
+      } else {
+        btnReady.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition';
+        btnAll.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-obsidian text-slate-400 border border-borderDark hover:text-white transition';
+      }
+      renderSidebarList();
+    }
+
+    function renderOverviewCards() {
+      const grid = document.getElementById('overview-cards-grid');
+      if (!grid) return;
+
+      const lessons = courseCatalog.filter((item) => item.id !== 'overview');
+
+      if (lessons.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 lesson-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
+                <span>◈</span>
+                <span>Modulo pronto per i contenuti</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Nessuna lezione presente al momento</h2>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl">
+                Fornisci le slide o gli appunti di Logica e Teoria dell'Argomentazione per popolare automaticamente le lezioni, i diagrammi concettuali e i quiz di autovalutazione.
+              </p>
+            </div>
+            <button type="button" onclick="navigateTo('quiz-page')" class="shrink-0 px-4 py-2.5 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-emerald-300 transition">
+              Vai all'area Quiz →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = lessons
+        .map((item) => {
+          return `
+            <button type="button" onclick="navigateTo('${item.id}')" class="lesson-card hover:border-emerald-500/50 text-left rounded-2xl p-5 transition group flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-obsidian border border-borderDark text-emerald-300">Lezione ${item.num}</span>
+                <span class="text-[11px] font-semibold text-emerald-400">● Disponibile</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-white group-hover:text-emerald-300 transition">${item.breadcrumb.replace(/^Lezione \d+ • /, '')}</h2>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">${item.subtitle}</p>
+              </div>
+              <div class="text-xs font-semibold text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                Apri lezione →
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function navigateTo(subpageId, updateHash = true) {
+      stopLessonAudio();
+
+      const targetPanel = document.getElementById(subpageId);
+      if (!targetPanel) return;
+
+      document.querySelectorAll('.subpage-panel').forEach((panel) => {
+        panel.classList.remove('active');
+      });
+      targetPanel.classList.add('active');
+
+      currentSubpageId = subpageId;
+      if (subpageId !== 'quiz-page') {
+        lastLessonSubpageId = subpageId;
+      }
+
+      const breadcrumbEl = document.getElementById('active-breadcrumb');
+      const quizToggleBtn = document.getElementById('navbar-quiz-toggle-btn');
+
+      if (subpageId === 'quiz-page') {
+        breadcrumbEl.textContent = 'Quiz di Verifica';
+        quizToggleBtn.textContent = 'Lezioni';
+        renderQuizLessonChips();
+        renderQuizQuestions();
+      } else {
+        const meta = courseCatalog.find((c) => c.id === subpageId);
+        breadcrumbEl.textContent = meta ? meta.breadcrumb : 'Panoramica del Corso';
+        quizToggleBtn.textContent = 'Quiz';
+      }
+
+      renderSidebarList();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (updateHash) {
+        try {
+          history.replaceState(null, '', '#' + subpageId);
+        } catch {}
+      }
+    }
+
+    function toggleQuizPage() {
+      if (currentSubpageId === 'quiz-page') {
+        returnFromQuiz();
+      } else {
+        navigateTo('quiz-page');
+      }
+    }
+
+    function returnFromQuiz() {
+      navigateTo(lastLessonSubpageId || 'overview');
+    }
+
+    // =========================================================================
+    // 3. SIDEBAR RESPONSIVE
+    // =========================================================================
+    function toggleSidebar() {
+      const sidebar = document.getElementById('course-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isDesktop = window.innerWidth >= 1024;
+
+      if (isDesktop) {
+        sidebar.classList.toggle('lg:hidden');
+      } else {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        if (isClosed) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          closeMobileSidebar();
+        }
+      }
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('course-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. LETTORE VOCALE INTERATTIVO (ELEVENLABS AI + SINTESI VOCALE LOCALE)
+    // =========================================================================
+    const ELEVENLABS_VOICES = [
+      { id: 'FGY2WhTYpPnrIDTdsKH5', name: 'Laura (AI • Naturale)' },
+      { id: 'Xb7hH8MSUJpSbSDYk0k2', name: 'Alice (AI • Chiara)' },
+      { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah (AI • Dolce)' },
+      { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George (AI • Narratore)' },
+      { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda (AI • Espressiva)' },
+      { id: 'nPczCjzI2devNBz1zQrb', name: 'Brian (AI • Profonda)' },
+    ];
+
+    let ttsUtterance = null;
+    let isTtsSpeaking = false;
+    let isTtsPaused = false;
+    let availableVoices = [];
+    let ttsBlocks = [];
+    let ttsCurrentBlockIdx = 0;
+    let activeHighlightedEl = null;
+    let activeOriginalHtml = null;
+    let ttsPlaySessionId = 0;
+
+    let elevenAudioEl = null;
+    let elevenWordTimer = null;
+    let elevenActiveBlobUrl = null;
+    let elevenPrefetchedBlobPromise = null;
+    let elevenPrefetchedBlockIdx = -1;
+
+    let browserFallbackAudioEl = null;
+    let browserFallbackTimer = null;
+
+    function isElevenLabsActive() {
+      return Boolean(getPortalData(PORTAL_KEYS.elevenApiKey));
+    }
+
+    function openStandaloneTabForAudio() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch {
+        window.open(window.location.href, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function populateTtsVoices() {
+      const desktopSel = document.getElementById('tts-voice-select');
+      const mobileSel = document.getElementById('tts-mobile-voice-select');
+      if (!desktopSel || !mobileSel) return;
+
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      const prevDesktop = desktopSel.value;
+      const validValues = [];
+      let html = '';
+
+      if (isElevenLabsActive()) {
+        html += '<optgroup label="ElevenLabs AI (Naturale)">';
+        ELEVENLABS_VOICES.forEach((v) => {
+          const val = `eleven:${v.id}`;
+          validValues.push(val);
+          html += `<option value="${val}">${v.name}</option>`;
+        });
+        html += '</optgroup>';
+      }
+
+      const italianVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('it'));
+      const otherVoices = availableVoices.filter((v) => !v.lang || !v.lang.toLowerCase().startsWith('it'));
+      const sortedLocal = [...italianVoices, ...otherVoices];
+
+      html += '<optgroup label="Voci Locali (Browser)">';
+      html += '<option value="">Voce auto (Italiano)</option>';
+      validValues.push('');
+      sortedLocal.forEach((v) => {
+        const val = `local:${v.name}`;
+        validValues.push(val);
+        html += `<option value="${val}">${v.name} (${v.lang})</option>`;
+      });
+      html += '</optgroup>';
+
+      desktopSel.innerHTML = html;
+      mobileSel.innerHTML = html;
+
+      const savedVoice = getPortalData(PORTAL_KEYS.ttsVoice);
+      if (savedVoice && validValues.includes(savedVoice)) {
+        desktopSel.value = savedVoice;
+        mobileSel.value = savedVoice;
+      } else if (prevDesktop && validValues.includes(prevDesktop)) {
+        desktopSel.value = prevDesktop;
+        mobileSel.value = prevDesktop;
+      } else if (isElevenLabsActive()) {
+        const defaultEleven = `eleven:${ELEVENLABS_VOICES[0].id}`;
+        desktopSel.value = defaultEleven;
+        mobileSel.value = defaultEleven;
+        setPortalData(PORTAL_KEYS.ttsVoice, defaultEleven);
+      } else {
+        desktopSel.value = '';
+        mobileSel.value = '';
+      }
+    }
+
+    function updateTtsVoice(fromMobile = false) {
+      const desktopSel = document.getElementById('tts-voice-select');
+      const mobileSel = document.getElementById('tts-mobile-voice-select');
+      const chosen = fromMobile ? mobileSel.value : desktopSel.value;
+      if (desktopSel) desktopSel.value = chosen;
+      if (mobileSel) mobileSel.value = chosen;
+      setPortalData(PORTAL_KEYS.ttsVoice, chosen);
+
+      if (isTtsSpeaking || isTtsPaused) {
+        const resumeIdx = ttsCurrentBlockIdx;
+        stopElevenLabsPlayback();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isTtsSpeaking = true;
+        isTtsPaused = false;
+        ttsPlaySessionId++;
+        updateTtsUi();
+        speakBlockAt(resumeIdx, ttsPlaySessionId);
+      }
+    }
+
+    function updateTtsRate(fromMobile = false) {
+      const desktopSel = document.getElementById('tts-rate-select');
+      const mobileSel = document.getElementById('tts-mobile-rate-select');
+      const chosen = fromMobile ? mobileSel.value : desktopSel.value;
+      if (desktopSel) desktopSel.value = chosen;
+      if (mobileSel) mobileSel.value = chosen;
+      setPortalData(PORTAL_KEYS.ttsRate, chosen);
+
+      if (elevenAudioEl && !elevenAudioEl.paused) {
+        elevenAudioEl.playbackRate = parseFloat(chosen || '1');
+      }
+    }
+
+    function restoreHighlightedElement() {
+      if (activeHighlightedEl) {
+        activeHighlightedEl.classList.remove('tts-active-block');
+        if (activeOriginalHtml !== null) {
+          activeHighlightedEl.innerHTML = activeOriginalHtml;
+        }
+      }
+      activeHighlightedEl = null;
+      activeOriginalHtml = null;
+    }
+
+    function prepareElementWordSpans(el) {
+      restoreHighlightedElement();
+      activeHighlightedEl = el;
+      activeOriginalHtml = el.innerHTML;
+      el.classList.add('tts-active-block');
+
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let currentNode;
+      while ((currentNode = walker.nextNode())) {
+        if (currentNode.nodeValue && currentNode.nodeValue.trim().length > 0) {
+          textNodes.push(currentNode);
+        }
+      }
+
+      const wordRanges = [];
+      let cursorOffset = 0;
+
+      textNodes.forEach((node) => {
+        const raw = node.nodeValue;
+        const fragment = document.createDocumentFragment();
+        const tokens = raw.split(/(\s+)/);
+
+        tokens.forEach((token) => {
+          if (!token) return;
+          if (/^\s+$/.test(token)) {
+            fragment.appendChild(document.createTextNode(token));
+            cursorOffset += token.length;
+          } else {
+            const span = document.createElement('span');
+            span.textContent = token;
+            fragment.appendChild(span);
+            wordRanges.push({
+              start: cursorOffset,
+              end: cursorOffset + token.length,
+              span
+            });
+            cursorOffset += token.length;
+          }
+        });
+
+        node.parentNode.replaceChild(fragment, node);
+      });
+
+      const spokenText = wordRanges.map((w) => w.span.textContent).join(' ');
+      let runningPos = 0;
+      wordRanges.forEach((w) => {
+        w.spokenStart = runningPos;
+        w.spokenEnd = runningPos + w.span.textContent.length;
+        runningPos = w.spokenEnd + 1;
+      });
+
+      return { spokenText, wordRanges };
+    }
+
+    function highlightWordAtCharIndex(wordRanges, charIndex) {
+      if (!wordRanges || !wordRanges.length) return;
+      let target = null;
+      for (let i = 0; i < wordRanges.length; i++) {
+        const w = wordRanges[i];
+        if (charIndex >= w.spokenStart && charIndex <= w.spokenEnd + 1) {
+          target = w;
+          break;
+        }
+        if (w.spokenStart <= charIndex) {
+          target = w;
+        }
+      }
+      wordRanges.forEach((w) => {
+        if (w === target) {
+          w.span.classList.add('tts-word-highlight');
+        } else {
+          w.span.classList.remove('tts-word-highlight');
+        }
+      });
+    }
+
+    function collectReadableBlocks() {
+      const activePanel = document.querySelector('.subpage-panel.active');
+      if (!activePanel) return [];
+
+      const candidates = Array.from(
+        activePanel.querySelectorAll('h1, h2, h3, p, li, .grid > div')
+      );
+      const uniqueElements = [];
+
+      candidates.forEach((el) => {
+        if (el.closest('button')) return;
+        const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
+        if (text.length < 3) return;
+        const hasChildCandidate = candidates.some((other) => other !== el && el.contains(other));
+        if (!hasChildCandidate) {
+          uniqueElements.push({ el, text });
+        }
+      });
+
+      return uniqueElements;
+    }
+
+    function stopElevenLabsPlayback() {
+      if (elevenWordTimer) {
+        clearInterval(elevenWordTimer);
+        elevenWordTimer = null;
+      }
+      if (elevenAudioEl) {
+        try {
+          elevenAudioEl.pause();
+          elevenAudioEl.src = '';
+        } catch {}
+        elevenAudioEl = null;
+      }
+      if (elevenActiveBlobUrl) {
+        try { URL.revokeObjectURL(elevenActiveBlobUrl); } catch {}
+        elevenActiveBlobUrl = null;
+      }
+      elevenPrefetchedBlobPromise = null;
+      elevenPrefetchedBlockIdx = -1;
+
+      if (browserFallbackTimer) {
+        clearInterval(browserFallbackTimer);
+        browserFallbackTimer = null;
+      }
+      if (browserFallbackAudioEl) {
+        try {
+          browserFallbackAudioEl.pause();
+          browserFallbackAudioEl.src = '';
+        } catch {}
+        browserFallbackAudioEl = null;
+      }
+    }
+
+    function splitTextIntoChunks(text, maxLen = 180) {
+      const words = text.split(/\s+/);
+      const chunks = [];
+      let current = '';
+      for (const w of words) {
+        if ((current + ' ' + w).trim().length > maxLen && current) {
+          chunks.push(current.trim());
+          current = w;
+        } else {
+          current = (current + ' ' + w).trim();
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    function speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate) {
+      const chunks = splitTextIntoChunks(cleanSpeechText, 180);
+      let chunkIndex = 0;
+
+      if (wordRanges.length > 0) {
+        wordRanges[0].span.classList.add('tts-word-highlight');
+      }
+
+      const playNextChunk = () => {
+        if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+        if (chunkIndex >= chunks.length) {
+          if (isTtsSpeaking && !isTtsPaused) {
+            speakBlockAt(idx + 1, sessionId);
+          }
+          return;
+        }
+
+        const chunkText = chunks[chunkIndex];
+        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=it&q=${encodeURIComponent(chunkText)}`;
+
+        browserFallbackAudioEl = new Audio(ttsUrl);
+        browserFallbackAudioEl.playbackRate = rate;
+
+        const wordsPerChunk = Math.max(1, Math.floor(wordRanges.length / chunks.length));
+        const startWordIdx = Math.min(wordRanges.length - 1, chunkIndex * wordsPerChunk);
+        const endWordIdx = chunkIndex === chunks.length - 1
+          ? wordRanges.length - 1
+          : Math.min(wordRanges.length - 1, (chunkIndex + 1) * wordsPerChunk - 1);
+
+        let curWord = startWordIdx;
+        if (wordRanges[curWord]) {
+          wordRanges.forEach((w, i) => {
+            if (i === curWord) w.span.classList.add('tts-word-highlight');
+            else w.span.classList.remove('tts-word-highlight');
+          });
+        }
+
+        if (browserFallbackTimer) clearInterval(browserFallbackTimer);
+        const stepMs = Math.max(120, Math.round(310 / rate));
+        browserFallbackTimer = setInterval(() => {
+          if (!browserFallbackAudioEl || browserFallbackAudioEl.paused || !isTtsSpeaking) return;
+          if (curWord < endWordIdx) {
+            curWord++;
+            wordRanges.forEach((w, i) => {
+              if (i === curWord) w.span.classList.add('tts-word-highlight');
+              else w.span.classList.remove('tts-word-highlight');
+            });
+          }
+        }, stepMs);
+
+        browserFallbackAudioEl.onended = () => {
+          if (browserFallbackTimer) {
+            clearInterval(browserFallbackTimer);
+            browserFallbackTimer = null;
+          }
+          chunkIndex++;
+          playNextChunk();
+        };
+
+        browserFallbackAudioEl.onerror = () => {
+          if (browserFallbackTimer) {
+            clearInterval(browserFallbackTimer);
+            browserFallbackTimer = null;
+          }
+          if (sessionId !== ttsPlaySessionId) return;
+          showApiKeyPopup('warning', 'Audio non avviabile', 'Seleziona una voce ElevenLabs AI dal menu per la lettura vocale.');
+          stopLessonAudio();
+        };
+
+        browserFallbackAudioEl.play().catch(() => {
+          if (browserFallbackTimer) {
+            clearInterval(browserFallbackTimer);
+            browserFallbackTimer = null;
+          }
+          if (sessionId !== ttsPlaySessionId) return;
+          showApiKeyPopup('warning', 'Audio bloccato', 'Consenti la riproduzione audio nel browser oppure usa una voce ElevenLabs AI.');
+          stopLessonAudio();
+        });
+      };
+
+      playNextChunk();
+    }
+
+    async function fetchElevenLabsAudioBlob(text, voiceId) {
+      const apiKey = getPortalData(PORTAL_KEYS.elevenApiKey);
+      if (!apiKey) throw new Error('Chiave ElevenLabs mancante.');
+
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+        method: 'POST',
+        headers: {
+          'xi-api-key': apiKey,
+          'Content-Type': 'application/json',
+          Accept: 'audio/mpeg'
+        },
+        body: JSON.stringify({
+          text,
+          model_id: 'eleven_multilingual_v2',
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.75
+          }
+        })
+      });
+
+      if (!res.ok) {
+        let errDetail = `Errore ElevenLabs (${res.status})`;
+        try {
+          const errJson = await res.json();
+          if (errJson?.detail?.message) errDetail = errJson.detail.message;
+        } catch {}
+        throw new Error(errDetail);
+      }
+
+      return await res.blob();
+    }
+
+    async function speakBlockWithElevenLabs(block, idx, sessionId, voiceId, spokenText, wordRanges, rate) {
+      try {
+        let audioBlob;
+        if (elevenPrefetchedBlobPromise && elevenPrefetchedBlockIdx === idx) {
+          audioBlob = await elevenPrefetchedBlobPromise;
+        } else {
+          audioBlob = await fetchElevenLabsAudioBlob(spokenText, voiceId);
+        }
+
+        if (sessionId !== ttsPlaySessionId || !isTtsSpeaking) return;
+
+        const nextIdx = idx + 1;
+        if (nextIdx < ttsBlocks.length) {
+          const nextCleanText = (ttsBlocks[nextIdx].el.innerText || '').replace(/\s+/g, ' ').trim();
+          if (nextCleanText.length >= 3) {
+            elevenPrefetchedBlockIdx = nextIdx;
+            elevenPrefetchedBlobPromise = fetchElevenLabsAudioBlob(nextCleanText, voiceId).catch(() => null);
+          }
+        }
+
+        if (elevenActiveBlobUrl) {
+          try { URL.revokeObjectURL(elevenActiveBlobUrl); } catch {}
+        }
+        elevenActiveBlobUrl = URL.createObjectURL(audioBlob);
+        elevenAudioEl = new Audio(elevenActiveBlobUrl);
+        elevenAudioEl.playbackRate = rate;
+
+        if (wordRanges.length > 0) {
+          wordRanges[0].span.classList.add('tts-word-highlight');
+        }
+
+        elevenAudioEl.onloadedmetadata = () => {
+          const durationMs = (elevenAudioEl.duration || 2) * 1000;
+          const stepMs = Math.max(80, Math.round(durationMs / Math.max(1, wordRanges.length)));
+          let wIdx = 0;
+          elevenWordTimer = setInterval(() => {
+            if (!elevenAudioEl || elevenAudioEl.paused || !isTtsSpeaking) return;
+            wIdx++;
+            if (wIdx < wordRanges.length) {
+              wordRanges.forEach((w, i) => {
+                if (i === wIdx) w.span.classList.add('tts-word-highlight');
+                else w.span.classList.remove('tts-word-highlight');
+              });
+            }
+          }, stepMs);
+        };
+
+        elevenAudioEl.onended = () => {
+          if (elevenWordTimer) {
+            clearInterval(elevenWordTimer);
+            elevenWordTimer = null;
+          }
+          if (sessionId !== ttsPlaySessionId) return;
+          if (isTtsSpeaking && !isTtsPaused) {
+            speakBlockAt(idx + 1, sessionId);
+          }
+        };
+
+        elevenAudioEl.onerror = () => {
+          if (elevenWordTimer) {
+            clearInterval(elevenWordTimer);
+            elevenWordTimer = null;
+          }
+          if (sessionId !== ttsPlaySessionId) return;
+          showApiKeyPopup('error', 'Errore riproduzione ElevenLabs', 'Impossibile riprodurre il flusso audio.');
+          stopLessonAudio();
+        };
+
+        await elevenAudioEl.play();
+      } catch (err) {
+        if (sessionId !== ttsPlaySessionId) return;
+        showApiKeyPopup('error', 'Errore ElevenLabs', err.message || 'Errore durante la sintesi vocale.');
+        stopLessonAudio();
+      }
+    }
+
+    function sanitizeTextForSpeech(rawText) {
+      return (rawText || '')
+        .replace(/[◈•●✓✕▶⏸🔊⏹↗←→↓↑↔⇒⇔━─│┌┐└┘├┤┬┴┼═║]/g, ' ')
+        .replace(/≠/g, ' diverso da ')
+        .replace(/≈/g, ' circa ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function speakBlockAt(idx, sessionId) {
+      if (sessionId !== ttsPlaySessionId) return;
+      if (idx >= ttsBlocks.length) {
+        stopLessonAudio();
+        return;
+      }
+
+      ttsCurrentBlockIdx = idx;
+      const block = ttsBlocks[idx];
+      const { spokenText, wordRanges } = prepareElementWordSpans(block.el);
+      const cleanSpeechText = sanitizeTextForSpeech(spokenText);
+
+      if (!cleanSpeechText) {
+        speakBlockAt(idx + 1, sessionId);
+        return;
+      }
+
+      try {
+        block.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {}
+
+      const rateSelect = document.getElementById('tts-rate-select');
+      const rate = parseFloat(rateSelect ? rateSelect.value : '1') || 1;
+      const voiceSel = document.getElementById('tts-voice-select');
+      const chosenVoiceVal = voiceSel ? voiceSel.value : '';
+
+      if (chosenVoiceVal.startsWith('eleven:') && isElevenLabsActive()) {
+        const voiceId = chosenVoiceVal.slice('eleven:'.length);
+        speakBlockWithElevenLabs(block, idx, sessionId, voiceId, cleanSpeechText, wordRanges, rate);
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        showApiKeyPopup('warning', 'Sintesi vocale non disponibile', 'Il browser non supporta la voce locale. Inserisci una chiave ElevenLabs in AI API Keys.');
+        stopLessonAudio();
+        return;
+      }
+
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      if (window.speechSynthesis.paused) {
+        try { window.speechSynthesis.resume(); } catch {}
+      }
+
+      const utter = new SpeechSynthesisUtterance(cleanSpeechText);
+      ttsUtterance = utter;
+      utter.lang = 'it-IT';
+      utter.rate = rate;
+      utter.pitch = 1;
+      utter.volume = 1;
+
+      if (chosenVoiceVal.startsWith('local:')) {
+        const localName = chosenVoiceVal.slice('local:'.length);
+        const matched = availableVoices.find((v) => v.name === localName);
+        if (matched) utter.voice = matched;
+      } else {
+        const itVoice =
+          availableVoices.find((v) => v.lang && v.lang.toLowerCase() === 'it-it' && v.localService) ||
+          availableVoices.find((v) => v.lang && v.lang.toLowerCase() === 'it-it') ||
+          availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith('it'));
+        if (itVoice) utter.voice = itVoice;
+      }
+
+      let boundaryTriggered = false;
+      let fallbackTimer = null;
+      let started = false;
+
+      if (wordRanges.length > 0) {
+        wordRanges[0].span.classList.add('tts-word-highlight');
+      }
+
+      const startCheckTimer = setTimeout(() => {
+        if (sessionId !== ttsPlaySessionId || started || !isTtsSpeaking) return;
+        if (utter.voice) {
+          try { window.speechSynthesis.cancel(); } catch {}
+          const fallbackUtter = new SpeechSynthesisUtterance(cleanSpeechText);
+          ttsUtterance = fallbackUtter;
+          fallbackUtter.lang = 'it-IT';
+          fallbackUtter.rate = rate;
+          fallbackUtter.onstart = utter.onstart;
+          fallbackUtter.onboundary = utter.onboundary;
+          fallbackUtter.onend = utter.onend;
+          fallbackUtter.onerror = () => {
+            if (sessionId !== ttsPlaySessionId) return;
+            speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+          };
+          window.speechSynthesis.speak(fallbackUtter);
+        } else {
+          speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+        }
+      }, 900);
+
+      utter.onstart = () => {
+        started = true;
+        clearTimeout(startCheckTimer);
+        let fallbackWordIdx = 0;
+        const msPerWord = Math.max(140, Math.round(330 / rate));
+        fallbackTimer = setInterval(() => {
+          if (boundaryTriggered || !isTtsSpeaking || isTtsPaused) return;
+          fallbackWordIdx++;
+          if (fallbackWordIdx < wordRanges.length) {
+            wordRanges.forEach((w, i) => {
+              if (i === fallbackWordIdx) w.span.classList.add('tts-word-highlight');
+              else w.span.classList.remove('tts-word-highlight');
+            });
+          }
+        }, msPerWord);
+      };
+
+      utter.onboundary = (event) => {
+        started = true;
+        clearTimeout(startCheckTimer);
+        if (typeof event.charIndex === 'number') {
+          boundaryTriggered = true;
+          highlightWordAtCharIndex(wordRanges, event.charIndex);
+        }
+      };
+
+      utter.onend = () => {
+        clearTimeout(startCheckTimer);
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        if (sessionId !== ttsPlaySessionId) return;
+        if (isTtsSpeaking && !isTtsPaused) {
+          speakBlockAt(idx + 1, sessionId);
+        }
+      };
+
+      utter.onerror = (event) => {
+        clearTimeout(startCheckTimer);
+        if (fallbackTimer) clearInterval(fallbackTimer);
+        if (sessionId !== ttsPlaySessionId) return;
+        const errCode = event && event.error ? event.error : '';
+        if (errCode === 'interrupted' || errCode === 'canceled') {
+          return;
+        }
+        if (utter.voice) {
+          const retryUtter = new SpeechSynthesisUtterance(cleanSpeechText);
+          ttsUtterance = retryUtter;
+          retryUtter.lang = 'it-IT';
+          retryUtter.rate = rate;
+          retryUtter.onstart = utter.onstart;
+          retryUtter.onend = utter.onend;
+          retryUtter.onboundary = utter.onboundary;
+          retryUtter.onerror = () => {
+            if (sessionId !== ttsPlaySessionId) return;
+            speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+          };
+          window.speechSynthesis.speak(retryUtter);
+          return;
+        }
+        speakBlockWithBrowserAudioFallback(block, idx, sessionId, cleanSpeechText, wordRanges, rate);
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startReadingFromBlock(startIndex = 0) {
+      ttsBlocks = collectReadableBlocks();
+      if (!ttsBlocks.length) return;
+
+      stopElevenLabsPlayback();
+      if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        window.speechSynthesis.cancel();
+      }
+      isTtsSpeaking = true;
+      isTtsPaused = false;
+      ttsPlaySessionId++;
+      updateTtsUi();
+      speakBlockAt(startIndex, ttsPlaySessionId);
+    }
+
+    function toggleLessonAudio() {
+      if (isTtsSpeaking && !isTtsPaused) {
+        isTtsPaused = true;
+        if (elevenAudioEl && !elevenAudioEl.paused) {
+          elevenAudioEl.pause();
+        } else if (browserFallbackAudioEl && !browserFallbackAudioEl.paused) {
+          browserFallbackAudioEl.pause();
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.pause();
+        }
+        updateTtsUi();
+        return;
+      }
+
+      if (isTtsPaused) {
+        isTtsPaused = false;
+        if (elevenAudioEl && elevenAudioEl.paused && elevenAudioEl.src) {
+          elevenAudioEl.play().catch(() => {});
+        } else if (browserFallbackAudioEl && browserFallbackAudioEl.paused && browserFallbackAudioEl.src) {
+          browserFallbackAudioEl.play().catch(() => {});
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.resume();
+        }
+        updateTtsUi();
+        return;
+      }
+
+      startReadingFromBlock(0);
+    }
+
+    function stopLessonAudio() {
+      ttsPlaySessionId++;
+      stopElevenLabsPlayback();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isTtsSpeaking = false;
+      isTtsPaused = false;
+      ttsCurrentBlockIdx = 0;
+      restoreHighlightedElement();
+      updateTtsUi();
+    }
+
+    function updateTtsUi() {
+      const playIcon = document.getElementById('tts-play-icon');
+      const playLabel = document.getElementById('tts-play-label');
+      const stopBtn = document.getElementById('tts-stop-btn');
+
+      const mobIcon = document.getElementById('tts-mobile-icon');
+      const mobLabel = document.getElementById('tts-mobile-label');
+      const mobStop = document.getElementById('tts-mobile-stop-btn');
+
+      if (isTtsSpeaking && !isTtsPaused) {
+        document.body.classList.add('tts-interactive-reading');
+        if (playIcon) playIcon.textContent = '⏸';
+        if (playLabel) playLabel.textContent = 'Pausa';
+        if (stopBtn) stopBtn.classList.remove('hidden');
+
+        if (mobIcon) mobIcon.textContent = '⏸';
+        if (mobLabel) mobLabel.textContent = 'Pausa';
+        if (mobStop) mobStop.classList.remove('hidden');
+      } else if (isTtsPaused) {
+        document.body.classList.add('tts-interactive-reading');
+        if (playIcon) playIcon.textContent = '▶';
+        if (playLabel) playLabel.textContent = 'Riprendi';
+        if (stopBtn) stopBtn.classList.remove('hidden');
+
+        if (mobIcon) mobIcon.textContent = '▶';
+        if (mobLabel) mobLabel.textContent = 'Riprendi';
+        if (mobStop) mobStop.classList.remove('hidden');
+      } else {
+        document.body.classList.remove('tts-interactive-reading');
+        if (playIcon) playIcon.textContent = '🔊';
+        if (playLabel) playLabel.textContent = 'Ascolta';
+        if (stopBtn) stopBtn.classList.add('hidden');
+
+        if (mobIcon) mobIcon.textContent = '🔊';
+        if (mobLabel) mobLabel.textContent = 'Ascolta pagina';
+        if (mobStop) mobStop.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!isTtsSpeaking && !isTtsPaused) return;
+      const activePanel = document.querySelector('.subpage-panel.active');
+      if (!activePanel || !activePanel.contains(e.target)) return;
+      if (e.target.closest('button, a, input, select')) return;
+
+      const blocks = collectReadableBlocks();
+      const clickedIdx = blocks.findIndex((b) => b.el === e.target || b.el.contains(e.target));
+      if (clickedIdx !== -1) {
+        ttsBlocks = blocks;
+        stopElevenLabsPlayback();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        isTtsSpeaking = true;
+        isTtsPaused = false;
+        ttsPlaySessionId++;
+        updateTtsUi();
+        speakBlockAt(clickedIdx, ttsPlaySessionId);
+      }
+    });
+
+    if ('speechSynthesis' in window) {
+      populateTtsVoices();
+      window.speechSynthesis.onvoiceschanged = populateTtsVoices;
+    }
+
+    // =========================================================================
+    // 5. QUIZ INTERATTIVO CON SELEZIONE LEZIONI E GENERAZIONE AI
+    // =========================================================================
+    function renderQuizLessonChips() {
+      const container = document.getElementById('quiz-lesson-chips');
+      if (!container) return;
+
+      const lessons = courseCatalog.filter((l) => l.id !== 'overview');
+      if (lessons.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-500">Nessuna lezione ancora disponibile per la selezione.</span>`;
+        return;
+      }
+
+      container.innerHTML = lessons
+        .map((l) => {
+          const isSelected = selectedQuizLessons.has(l.title);
+          const chipStyle = isSelected
+            ? 'bg-emerald-600/25 border-emerald-500/60 text-emerald-200'
+            : 'bg-surface border-borderDark text-slate-400 hover:text-white';
+          return `
+            <button type="button" onclick="toggleQuizLessonSelection('${l.title}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-semibold transition ${chipStyle}">
+              ${isSelected ? '✓ ' : ''}${l.title}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleQuizLessonSelection(lessonTitle) {
+      if (selectedQuizLessons.has(lessonTitle)) {
+        selectedQuizLessons.delete(lessonTitle);
+      } else {
+        selectedQuizLessons.add(lessonTitle);
+      }
+      renderQuizLessonChips();
+      renderQuizQuestions();
+    }
+
+    function selectAllQuizLessons() {
+      selectedQuizLessons = new Set(courseCatalog.filter((l) => l.id !== 'overview').map((l) => l.title));
+      renderQuizLessonChips();
+      renderQuizQuestions();
+    }
+
+    function clearAllQuizLessons() {
+      selectedQuizLessons.clear();
+      renderQuizLessonChips();
+      renderQuizQuestions();
+    }
+
+    function getFilteredQuizQuestions() {
+      if (selectedQuizLessons.size === 0) return [];
+      return activeQuizQuestions.filter((q) => selectedQuizLessons.has(q.lesson));
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById('quiz-questions-container');
+      const scoreEl = document.getElementById('quiz-score-display');
+      if (!container) return;
+
+      const lessons = courseCatalog.filter((l) => l.id !== 'overview');
+      if (lessons.length === 0) {
+        container.innerHTML = `
+          <div class="lesson-card rounded-2xl p-6 sm:p-8 text-center space-y-2">
+            <div class="text-sm font-bold text-white">Quiz non ancora popolato</div>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto leading-relaxed">
+              Non ci sono ancora lezioni caricate per Logica e Teoria dell'Argomentazione. Appena verranno aggiunti gli appunti, potrai esercitarti sia con le domande predefinite sia generando nuovi quiz con l'AI.
+            </p>
+          </div>
+        `;
+        if (scoreEl) scoreEl.textContent = 'Nessuna lezione caricata al momento';
+        return;
+      }
+
+      const filtered = getFilteredQuizQuestions();
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="lesson-card rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">
+            Seleziona almeno una lezione qui sopra per visualizzare o generare le domande del quiz.
+          </div>
+        `;
+        if (scoreEl) scoreEl.textContent = 'Nessuna lezione selezionata';
+        return;
+      }
+
+      if (scoreEl) {
+        scoreEl.textContent = `${filtered.length} domande selezionate • Rispondi e verifica il punteggio`;
+      }
+
+      container.innerHTML = filtered
+        .map((q, idx) => {
+          const optionsHtml = q.options
+            .map(
+              (opt, oIdx) => `
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark cursor-pointer transition">
+                <input type="radio" name="quiz_q_${idx}" value="${oIdx}" class="mt-0.5 accent-emerald-500" />
+                <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">${opt}</span>
+              </label>
+            `
+            )
+            .join('');
+
+          return `
+            <div id="quiz-card-${idx}" class="lesson-card rounded-2xl p-5 sm:p-6 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${q.lesson}</span>
+                <span class="text-[11px] font-mono text-slate-500">Domanda ${idx + 1} di ${filtered.length}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${q.question}</h3>
+              <div class="space-y-2 pt-1">${optionsHtml}</div>
+              <div id="quiz-exp-${idx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function checkQuizScore() {
+      const filtered = getFilteredQuizQuestions();
+      if (!filtered.length) return;
+
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      filtered.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
+        const expEl = document.getElementById(`quiz-exp-${idx}`);
+        const cardEl = document.getElementById(`quiz-card-${idx}`);
+
+        if (selected) {
+          answeredCount++;
+          const chosenVal = parseInt(selected.value, 10);
+          if (chosenVal === q.correct) {
+            correctCount++;
+            cardEl.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+            expEl.className = 'p-3 rounded-xl text-xs leading-relaxed bg-emerald-950/50 border border-emerald-500/35 text-emerald-200';
+            expEl.innerHTML = `<strong>✓ Corretto!</strong> ${q.explanation}`;
+          } else {
+            cardEl.style.borderColor = 'rgba(244, 63, 94, 0.55)';
+            expEl.className = 'p-3 rounded-xl text-xs leading-relaxed bg-rose-950/50 border border-rose-500/35 text-rose-200';
+            expEl.innerHTML = `<strong>✕ Risposta errata.</strong> ${q.explanation}`;
+          }
+        } else {
+          cardEl.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          expEl.className = 'p-3 rounded-xl text-xs leading-relaxed bg-amber-950/40 border border-amber-500/35 text-amber-200';
+          expEl.innerHTML = `<strong>! Nessuna risposta selezionata.</strong> ${q.explanation}`;
+        }
+      });
+
+      const scoreEl = document.getElementById('quiz-score-display');
+      const pct = Math.round((correctCount / filtered.length) * 100);
+      scoreEl.innerHTML = `Punteggio: <span class="text-emerald-400 font-bold">${correctCount} / ${filtered.length}</span> (${pct}% • risposte date: ${answeredCount}/${filtered.length})`;
+    }
+
+    function clearQuizSelection() {
+      renderQuizQuestions();
+    }
+
+    function resetToBaseQuiz() {
+      activeQuizQuestions = [...baseQuizQuestions];
+      const fb = document.getElementById('ai-quiz-feedback');
+      if (fb) fb.classList.add('hidden');
+      renderQuizQuestions();
+    }
+
+    async function generateAiQuizQuestions() {
+      const apiKey = getPortalData(PORTAL_KEYS.geminiApiKey);
+      if (!apiKey) {
+        openApiKeyModal();
+        return;
+      }
+
+      const selectedLessonObjs = courseCatalog.filter((l) => l.id !== 'overview' && selectedQuizLessons.has(l.title));
+      if (!selectedLessonObjs.length) {
+        showApiKeyPopup('warning', 'Nessuna lezione disponibile', 'Carica prima almeno una lezione per generare il quiz.');
+        return;
+      }
+
+      const count = parseInt(document.getElementById('ai-quiz-count').value || '5', 10);
+      const btn = document.getElementById('generate-ai-quiz-btn');
+      const fb = document.getElementById('ai-quiz-feedback');
+
+      btn.disabled = true;
+      btn.textContent = 'Generazione in corso...';
+      fb.className = 'text-xs text-emerald-300';
+      fb.textContent = 'Generazione delle domande dalle slide selezionate in corso...';
+
+      const combinedContext = selectedLessonObjs
+        .map((l) => slideContextsByLesson[l.id] || '')
+        .join('\n\n---\n\n');
+      const allowedTitles = selectedLessonObjs.map((l) => l.title).join(', ');
+
+      const prompt = `Sei un docente universitario di Logica e Teoria dell'Argomentazione (Università di Cagliari).
+Genera esattamente ${count} domande a risposta multipla (3 opzioni ciascuna, 1 sola corretta) basate ESCLUSIVAMENTE sui contenuti delle seguenti lezioni:
+${combinedContext}
+
+Restituisci SOLO un array JSON valido (senza markdown o testo aggiuntivo) con questa struttura:
+[
+  {
+    "lesson": "Lezione XX",
+    "question": "Testo della domanda?",
+    "options": ["Opzione A", "Opzione B", "Opzione C"],
+    "correct": 0,
+    "explanation": "Breve spiegazione basata sulle slide."
+  }
+]
+Nota: il campo "lesson" deve essere uno tra: ${allowedTitles}.`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.35,
+                responseMimeType: 'application/json'
+              }
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `Errore API (${response.status})`);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Formato risposta non valido.');
+        }
+
+        activeQuizQuestions = parsed.map((item, idx) => ({
+          lesson: selectedQuizLessons.has(item.lesson) ? item.lesson : selectedLessonObjs[idx % selectedLessonObjs.length].title,
+          question: String(item.question || 'Domanda'),
+          options: Array.isArray(item.options) && item.options.length >= 2 ? item.options.map(String) : ['Vero', 'Falso'],
+          correct: typeof item.correct === 'number' ? item.correct : 0,
+          explanation: String(item.explanation || '')
+        }));
+
+        renderQuizQuestions();
+        fb.className = 'text-xs text-emerald-400';
+        fb.textContent = `Generate ${activeQuizQuestions.length} nuove domande sulle lezioni selezionate.`;
+      } catch (err) {
+        fb.className = 'text-xs text-rose-400';
+        fb.textContent = `Errore durante la generazione: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Genera quiz sulle lezioni scelte';
+      }
+    }
+
+    // =========================================================================
+    // 6. GESTIONE CONDIVISA GEMINI & ELEVENLABS API KEY
+    // =========================================================================
+    let popupTimeout = null;
+
+    function showApiKeyPopup(type, title, message) {
+      const popup = document.getElementById('apikey-status-popup');
+      const dot = document.getElementById('apikey-popup-dot');
+      const titleEl = document.getElementById('apikey-popup-title');
+      const msgEl = document.getElementById('apikey-popup-msg');
+      if (!popup) return;
+
+      if (type === 'success') {
+        popup.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[80] max-w-md w-[92vw] rounded-2xl border border-emerald-500/50 bg-emerald-950/90 px-4 py-3 shadow-2xl backdrop-blur-md transition-all';
+        dot.className = 'mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 bg-emerald-400';
+        titleEl.className = 'text-xs font-bold uppercase tracking-wider text-emerald-300';
+      } else if (type === 'warning') {
+        popup.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[80] max-w-md w-[92vw] rounded-2xl border border-amber-500/50 bg-amber-950/90 px-4 py-3 shadow-2xl backdrop-blur-md transition-all';
+        dot.className = 'mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 bg-amber-400';
+        titleEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-300';
+      } else {
+        popup.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-[80] max-w-md w-[92vw] rounded-2xl border border-rose-500/50 bg-rose-950/90 px-4 py-3 shadow-2xl backdrop-blur-md transition-all';
+        dot.className = 'mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 bg-rose-400';
+        titleEl.className = 'text-xs font-bold uppercase tracking-wider text-rose-300';
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      popup.classList.remove('hidden');
+
+      if (popupTimeout) clearTimeout(popupTimeout);
+      popupTimeout = setTimeout(hideApiKeyPopup, 5500);
+    }
+
+    function hideApiKeyPopup() {
+      const popup = document.getElementById('apikey-status-popup');
+      if (popup) popup.classList.add('hidden');
+    }
+
+    function openApiKeyModal() {
+      const modal = document.getElementById('apikey-modal');
+      const gemInput = document.getElementById('gemini-apikey-input');
+      const elvInput = document.getElementById('elevenlabs-apikey-input');
+      if (gemInput) gemInput.value = getPortalData(PORTAL_KEYS.geminiApiKey);
+      if (elvInput) elvInput.value = getPortalData(PORTAL_KEYS.elevenApiKey);
+      refreshAiKeyUiState();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeApiKeyModal() {
+      const modal = document.getElementById('apikey-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function refreshAiKeyUiState() {
+      const gemKey = getPortalData(PORTAL_KEYS.geminiApiKey);
+      const elvKey = getPortalData(PORTAL_KEYS.elevenApiKey);
+
+      const gemDot = document.getElementById('navbar-gemini-dot');
+      const elvDot = document.getElementById('navbar-eleven-dot');
+      const label = document.getElementById('navbar-apikey-label');
+      const modalGemStatus = document.getElementById('modal-key-status-text');
+      const modalElvStatus = document.getElementById('modal-eleven-status-text');
+      const tutorBtn = document.getElementById('floating-ai-tutor-btn');
+      const aiQuizControls = document.getElementById('ai-quiz-controls');
+
+      if (gemDot) {
+        gemDot.className = gemKey
+          ? 'h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
+          : 'h-2 w-2 rounded-full bg-slate-500';
+      }
+      if (elvDot) {
+        elvDot.className = elvKey
+          ? 'h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]'
+          : 'h-2 w-2 rounded-full bg-slate-500';
+      }
+
+      if (label) {
+        if (gemKey && elvKey) label.textContent = 'AI + Voce Attive';
+        else if (gemKey) label.textContent = 'Gemini Attiva';
+        else if (elvKey) label.textContent = 'Voce AI Attiva';
+        else label.textContent = 'AI API Keys';
+      }
+
+      if (modalGemStatus) {
+        modalGemStatus.textContent = gemKey ? 'Attiva e salvata' : 'Nessuna chiave salvata';
+        modalGemStatus.className = gemKey ? 'text-emerald-400' : 'text-slate-400';
+      }
+      if (modalElvStatus) {
+        modalElvStatus.textContent = elvKey ? 'Attiva e salvata' : 'Nessuna chiave salvata';
+        modalElvStatus.className = elvKey ? 'text-emerald-400' : 'text-slate-400';
+      }
+
+      if (tutorBtn) {
+        if (gemKey) {
+          tutorBtn.classList.remove('hidden');
+          tutorBtn.classList.add('flex');
+        } else {
+          tutorBtn.classList.add('hidden');
+          tutorBtn.classList.remove('flex');
+        }
+      }
+
+      if (aiQuizControls) {
+        if (gemKey) aiQuizControls.classList.remove('hidden');
+        else aiQuizControls.classList.add('hidden');
+      }
+    }
+
+    async function saveGeminiApiKey() {
+      const input = document.getElementById('gemini-apikey-input');
+      const btn = document.getElementById('save-gemini-btn');
+      const candidate = (input.value || '').trim();
+
+      if (!candidate) {
+        showApiKeyPopup('warning', 'Chiave vuota', 'Inserisci una Gemini API Key valida prima di salvare.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifica...';
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(candidate)}`
+        );
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `Chiave non valida (HTTP ${res.status})`);
+        }
+        setPortalData(PORTAL_KEYS.geminiApiKey, candidate);
+        refreshAiKeyUiState();
+        showApiKeyPopup('success', 'Gemini API Key salvata', 'Chiave verificata e salvata per tutto il portale.');
+      } catch (err) {
+        showApiKeyPopup('error', 'Verifica Gemini fallita', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salva e verifica';
+      }
+    }
+
+    function removeGeminiApiKey() {
+      removePortalData(PORTAL_KEYS.geminiApiKey);
+      const input = document.getElementById('gemini-apikey-input');
+      if (input) input.value = '';
+      refreshAiKeyUiState();
+      showApiKeyPopup('warning', 'Gemini API Key rimossa', 'La chiave Gemini è stata eliminata dal browser.');
+    }
+
+    function saveElevenLabsApiKey() {
+      const input = document.getElementById('elevenlabs-apikey-input');
+      const candidate = (input.value || '').trim();
+
+      if (!candidate) {
+        showApiKeyPopup('warning', 'Chiave vuota', 'Inserisci una ElevenLabs API Key prima di salvare.');
+        return;
+      }
+
+      setPortalData(PORTAL_KEYS.elevenApiKey, candidate);
+      populateTtsVoices();
+      refreshAiKeyUiState();
+      showApiKeyPopup('success', 'ElevenLabs API Key salvata', 'Chiave salvata! Le voci ElevenLabs AI sono attive.');
+    }
+
+    function removeElevenLabsApiKey() {
+      removePortalData(PORTAL_KEYS.elevenApiKey);
+      const input = document.getElementById('elevenlabs-apikey-input');
+      if (input) input.value = '';
+      populateTtsVoices();
+      refreshAiKeyUiState();
+      showApiKeyPopup('warning', 'ElevenLabs API Key rimossa', 'Il lettore userà le voci locali del browser.');
+    }
+
+    // Sincronizzazione in tempo reale tra schede del portale (../index.html <-> courses/*)
+    window.addEventListener('storage', (event) => {
+      if (!event.key || Object.values(PORTAL_KEYS).includes(event.key)) {
+        populateTtsVoices();
+        refreshAiKeyUiState();
+        const savedRate = getPortalData(PORTAL_KEYS.ttsRate);
+        if (savedRate) {
+          const dRate = document.getElementById('tts-rate-select');
+          const mRate = document.getElementById('tts-mobile-rate-select');
+          if (dRate) dRate.value = savedRate;
+          if (mRate) mRate.value = savedRate;
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. TUTOR AI SULLE SLIDE
+    // =========================================================================
+    function toggleAiTutorDrawer() {
+      const drawer = document.getElementById('ai-tutor-drawer');
+      if (!drawer) return;
+      if (drawer.classList.contains('hidden')) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      } else {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    }
+
+    function appendTutorBubble(role, text) {
+      const box = document.getElementById('ai-tutor-messages');
+      if (!box) return;
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'ml-6 p-3 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-white leading-relaxed';
+      } else {
+        div.className = 'mr-4 p-3 rounded-xl bg-obsidian border border-borderDark text-slate-200 leading-relaxed whitespace-pre-line';
+      }
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAiTutorMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('ai-tutor-input');
+      const sendBtn = document.getElementById('ai-tutor-send-btn');
+      const question = (input.value || '').trim();
+      if (!question) return;
+
+      const apiKey = getPortalData(PORTAL_KEYS.geminiApiKey);
+      if (!apiKey) {
+        openApiKeyModal();
+        return;
+      }
+
+      input.value = '';
+      appendTutorBubble('user', question);
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      const hasLessons = Object.keys(slideContextsByLesson).length > 0;
+      const currentContext = hasLessons
+        ? (slideContextsByLesson[currentSubpageId]
+            ? `Lezione attualmente aperta (${currentSubpageId}):\n${slideContextsByLesson[currentSubpageId]}\n\nAltre lezioni del corso:\n` +
+              Object.entries(slideContextsByLesson)
+                .filter(([k]) => k !== currentSubpageId)
+                .map(([, v]) => v)
+                .join('\n\n')
+            : Object.values(slideContextsByLesson).join('\n\n'))
+        : 'Nessuna slide caricata al momento per questo corso.';
+
+      const systemPrompt = `Sei il Tutor del corso "Logica e Teoria dell'Argomentazione" (Università di Cagliari).
+Rispondi in italiano in modo chiaro, conciso e rigoroso basandoti sui contenuti delle slide caricate riportate qui sotto. Se non sono ancora state caricate lezioni, informa gentilmente lo studente che non ci sono ancora slide nel corso.
+
+MATERIALE DELLE SLIDE:
+${currentContext}`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [{ text: `${systemPrompt}\n\nDomanda dello studente: ${question}` }]
+                }
+              ],
+              generationConfig: { temperature: 0.25 }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Errore API (${res.status})`);
+        }
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta generata.';
+        appendTutorBubble('assistant', reply);
+      } catch (err) {
+        appendTutorBubble('assistant', `Errore: ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Invia';
+      }
+    }
+
+    // =========================================================================
+    // 8. INIZIALIZZAZIONE AL CARICAMENTO DELLA PAGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderOverviewCards();
+      renderSidebarList();
+      renderQuizLessonChips();
+      renderQuizQuestions();
+      populateTtsVoices();
+      refreshAiKeyUiState();
+
+      const savedRate = getPortalData(PORTAL_KEYS.ttsRate);
+      if (savedRate) {
+        const dRate = document.getElementById('tts-rate-select');
+        const mRate = document.getElementById('tts-mobile-rate-select');
+        if (dRate) dRate.value = savedRate;
+        if (mRate) mRate.value = savedRate;
+      }
+
+      const initialHash = (window.location.hash || '').replace(/^#/, '');
+      if (initialHash && document.getElementById(initialHash)) {
+        navigateTo(initialHash, false);
+      }
+    });
+  </script>
+</body>
+</html>
