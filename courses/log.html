@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Logica e Teoria dell'Argomentazione — Appunti e Quiz</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configurazione MathJax prima del caricamento dello script
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -93,8 +110,12 @@
     .tts-word-span:hover {
       background-color: rgba(16, 185, 129, 0.22);
     }
-    body.tts-interactive-reading .subpage-panel.active :is(h1, h2, h3, p, li, .grid > div) {
+    body.tts-interactive-reading .subpage-panel.active :is(h1, h2, h3, p, li, th, td, .grid > div) {
       cursor: pointer;
+    }
+    mjx-container {
+      display: inline-block;
+      margin: 0 1px;
     }
     ::-webkit-scrollbar {
       width: 7px;
@@ -260,11 +281,11 @@
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">A.A. 2026–2027</span>
             <span class="px-2.5 py-1 rounded-full bg-obsidian text-slate-400 border border-borderDark">UniCa • Scienze della Comunicazione</span>
-            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pagina predisposta • Nessuna lezione caricata</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Lezioni 01–02 disponibili</span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Logica e Teoria dell'Argomentazione</h1>
           <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
-            Area didattica del corso di <strong class="text-white">Logica e Teoria dell'Argomentazione</strong>. Questa pagina è attualmente vuota e pronta per accogliere gli appunti delle lezioni, gli schemi di ragionamento, i diagrammi concettuali e le domande di verifica man mano che verranno aggiunti.
+            Area didattica del corso di <strong class="text-white">Logica e Teoria dell'Argomentazione</strong> (12 CFU, Docente: Prof. Giuseppe Sergioli, Tutor: Dr. Simone Pinna). Sono disponibili la <strong class="text-white">Lezione 01: Enunciati</strong> e la <strong class="text-white">Lezione 02: I connettivi logici</strong> con tutti i contenuti delle dispense, schemi formali, diagrammi insiemistici, circuiti, porte logiche, tavole di verità e quiz di verifica.
           </p>
         </div>
 
@@ -276,7 +297,615 @@
       <!-- ========================================================= -->
       <!-- CONTENITORE DINAMICO DELLE LEZIONI                        -->
       <!-- ========================================================= -->
-      <div id="lessons-dynamic-mount"></div>
+      <div id="lessons-dynamic-mount">
+        <!-- ======================================================= -->
+        <!-- SOTTOPAGINA 01: ENUNCIATI (Lezione 1.pdf)               -->
+        <!-- ======================================================= -->
+        <section id="lezione-01" class="subpage-panel space-y-6">
+          <div class="lesson-hero rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Lezione 01 • 12 CFU</span>
+                <span class="px-2.5 py-1 rounded-full bg-obsidian text-slate-400 border border-borderDark">Prof. Giuseppe Sergioli • Tutor Dr. Simone Pinna</span>
+              </div>
+              <button type="button" onclick="navigateTo('overview')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">
+                ← Indice lezioni
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Gli Enunciati</h1>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Contenuto integrale della dispensa <em>Lezione 1 — Gli enunciati</em>: discorso dichiarativo, definizione di enunciato, esempi e controesempi, enunciati semplici e composti, formalizzazione generica, logica classica proposizionale (bivalenza e vero-funzionalità) e introduzione ai connettivi.
+            </p>
+          </div>
+
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">1. Discorso dichiarativo e nozione di enunciato</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Come osserva Aristotele nel <em>De Interpretatione</em>, non ogni discorso è dichiarativo, ma solo quello in cui si dà il dire il vero e il falso; e ciò non si dà sempre. La preghiera, per esempio, è un discorso, ma non è né vero né falso. Il discorso dichiarativo è l'oggetto della nostra attuale indagine.
+            </p>
+            <div class="p-4 rounded-xl bg-obsidian border border-emerald-500/30 space-y-2">
+              <div class="text-xs font-mono text-emerald-300">enunciato := discorso dichiarativo • Definizione 1</div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong>Definizione 1:</strong> Un enunciato (o proposizione) è una configurazione linguistica per cui ha senso chiedersi se sia vera o falsa.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div class="p-4 rounded-xl bg-obsidian/90 border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-emerald-300">Esempi di enunciati</h3>
+                <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+                  <li>Mario legge</li>
+                  <li>2 + 2 = 5</li>
+                  <li>Non piove</li>
+                  <li>Giovanni canta e Maria balla</li>
+                  <li>Tutti gli italiani che vanno in vacanza prendono l'automobile</li>
+                  <li>Il professore di logica ha i capelli verderame</li>
+                  <li>Il 26 settembre 2022 Enrico Letta ha avuto una colica renale.</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian/90 border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-rose-300">Esempi di configurazioni linguistiche che non sono enunciati</h3>
+                <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+                  <li>Che ore sono?</li>
+                  <li>Giovanni canta ma Maria suonerà?</li>
+                  <li>Il padre di Carletto</li>
+                  <li>Per favore, apri quella porta!</li>
+                  <li>Se Andrea va in montagna, ci andrà anche Ginevra?</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">2. Enunciati semplici ed enunciati composti</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian/90 border border-borderDark space-y-1.5">
+                <h3 class="text-sm font-bold text-white">Definizione 2</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Un enunciato si dice <strong>semplice</strong> se e soltanto se (sse) non contiene altri enunciati come sue parti proprie.
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian/90 border border-borderDark space-y-1.5">
+                <h3 class="text-sm font-bold text-white">Definizione 3</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Un enunciato si dice <strong>composto</strong> se e soltanto se (sse) non è semplice.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian/90 border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Esempi di enunciati semplici e composti</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-300">
+                <div>
+                  <div class="font-semibold text-emerald-300 mb-1">Esempi di enunciati semplici:</div>
+                  <ul class="list-disc list-inside space-y-1">
+                    <li>Maria vive a Selargius</li>
+                    <li>Francesco passeggia</li>
+                    <li>La distanza chilometrica fra Decimomannu e Cagliari è maggiore di quella fra Calcutta e Ulan Bator</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="font-semibold text-emerald-300 mb-1">Esempi di enunciati composti:</div>
+                  <ul class="list-disc list-inside space-y-1">
+                    <li>Oggi non piove</li>
+                    <li>Se Maria vive a Selargius, allora Francesco abita a New York</li>
+                    <li>Maurizio e Laura sono lettoni</li>
+                    <li>Oggi piove o non piove</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">3. Formalizzazione generica, logica classica e connettivi</h2>
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-emerald-300">Formalizzazione generica</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Gli enunciati, sia semplici sia composti, saranno indicati con le lettere greche minuscole <strong>$\alpha, \beta, \gamma, \dots$</strong>. L'attribuzione di una lettera greca minuscola a un enunciato (semplice o composto) si dice <strong>formalizzazione generica</strong> dell'enunciato.
+              </p>
+              <p class="text-xs sm:text-sm text-slate-200 font-mono">
+                Giovanni corre &nbsp;•&nbsp; $\alpha := \text{Giovanni corre}$
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Logica classica degli enunciati (o logica classica proposizionale)</h3>
+              <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1.5">
+                <li><strong>Ipotesi di bivalenza:</strong> i possibili stati o valori di verità che un enunciato può assumere sono solo due e solo due: il vero (che si indica con V, T o col numero <strong>$1$</strong>) ed il falso (che si indica con la lettera F o col numero <strong>$0$</strong>).</li>
+                <li><strong>Vero-funzionalità:</strong> il valore di verità di un enunciato composto dipende esclusivamente dai valori di verità degli enunciati semplici che lo costituiscono.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">I connettivi logici</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Come si formano gli enunciati composti a partire dagli enunciati semplici? Per mezzo di particolari locuzioni linguistico-sintattiche, che hanno la funzione di "collante" e che prendono il nome di <strong>connettivi</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SOTTOPAGINA 02: I CONNETTIVI LOGICI (Lezione 2 pt.1 & pt.2) -->
+        <!-- ======================================================= -->
+        <section id="lezione-02" class="subpage-panel space-y-6">
+          <div class="lesson-hero rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Lezione 02 • 12 CFU</span>
+                <span class="px-2.5 py-1 rounded-full bg-obsidian text-slate-400 border border-borderDark">Prof. Giuseppe Sergioli • Tutor Dr. Simone Pinna</span>
+              </div>
+              <button type="button" onclick="navigateTo('overview')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">
+                ← Indice lezioni
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">I Connettivi Logici</h1>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Contenuto integrale delle dispense <em>I connettivi (1)</em> e <em>I connettivi (parte II)</em>: implementazioni dei connettivi logici (tavole di verità, funzioni aritmetiche/booleane, operazioni insiemistiche, circuiti e porte logiche), equivalenza e principio di Leibniz, congiunzione ($\land$ / AND / $\cap$ / circuito in serie), disgiunzione inclusiva ed esclusiva ($\lor$ / vel vs aut / OR / $\cup$ / circuito in parallelo), negazione ($\neg$ / NOT / complemento / inverter), regole sulle parentesi, condizionale ($\rightarrow$ / IMP / Duns Scoto), bicondizionale ($\leftrightarrow$) e dimostrazioni di equivalenza.
+            </p>
+          </div>
+
+          <!-- SEZIONE 1: PANORAMICA, CONNETTIVI E EQUIVALENZA -->
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">1. Implementazioni dei connettivi, equivalenza e principio di Leibniz</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              I connettivi logici sono oggetti sintattici ricavati dai linguaggi naturali che possono essere implementati ("incarnati") nei modi più diversi:
+            </p>
+            <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+              <li><strong>Tavole di verità</strong> (il comportamento logico di ciascun connettivo è determinato dalla sua corrispondente tavola di verità);</li>
+              <li><strong>Funzioni aritmetiche (booleane)</strong> su $\{0, 1\}$;</li>
+              <li><strong>Operazioni insiemistiche</strong> (relativamente all'universo del discorso $U$, con $\emptyset \Rightarrow 0$ e $U \Rightarrow 1$);</li>
+              <li><strong>Circuiti logici</strong> (interruttori in serie o in parallelo secondo Claude E. Shannon, 1938) e <strong>porte logiche</strong> (<em>logical gates</em>).</li>
+            </ul>
+
+            <div class="overflow-x-auto pt-1">
+              <table class="w-full text-left border-collapse text-xs font-mono">
+                <thead>
+                  <tr class="border-b border-borderDark text-emerald-300">
+                    <th class="py-2 px-3">Linguaggi naturali</th>
+                    <th class="py-2 px-3">Linguaggio logico</th>
+                    <th class="py-2 px-3">Aritmetica / Funzione</th>
+                    <th class="py-2 px-3">Insiemi</th>
+                    <th class="py-2 px-3">Circuito / Porta logica</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                  <tr>
+                    <td class="py-1.5 px-3">non (not, keine, nicht, ne...pas, no, nu,...)</td>
+                    <td class="py-1.5 px-3">$\neg$ (unario, prefisso)</td>
+                    <td class="py-1.5 px-3">$\text{NOT}(x) := 1 - x$</td>
+                    <td class="py-1.5 px-3">$\bar{A} := \{x \in U : x \notin A\}$</td>
+                    <td class="py-1.5 px-3">Porta logica NOT (inverter)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-3">e (and, und, et, y/e, și)</td>
+                    <td class="py-1.5 px-3">$\land$ (binario, infisso)</td>
+                    <td class="py-1.5 px-3">$\text{AND}(x, y) := x \cdot y$</td>
+                    <td class="py-1.5 px-3">$A \cap B := \{x \in U : x \in A \text{ e } x \in B\}$</td>
+                    <td class="py-1.5 px-3">Circuito in serie / Porta AND</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-3">o / oppure (or, oder, ou, o, sau)</td>
+                    <td class="py-1.5 px-3">$\lor$ (binario, infisso; <em>vel</em> / <em>aut</em>)</td>
+                    <td class="py-1.5 px-3">$\text{OR}(x, y) := x + y - x \cdot y$</td>
+                    <td class="py-1.5 px-3">$A \cup B := \{x \in U : x \in A \text{ o } x \in B\}$</td>
+                    <td class="py-1.5 px-3">Circuito in parallelo / Porta OR</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-3">se... allora (if...then)</td>
+                    <td class="py-1.5 px-3">$\rightarrow$ (binario, infisso)</td>
+                    <td class="py-1.5 px-3">$\text{IMP}(x, y) := 1 - x + x \cdot y$</td>
+                    <td class="py-1.5 px-3">—</td>
+                    <td class="py-1.5 px-3">—</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 px-3">se e solo se (if and only if)</td>
+                    <td class="py-1.5 px-3">$\leftrightarrow$ (binario, infisso)</td>
+                    <td class="py-1.5 px-3">$\text{IMP}(x, y) \cdot \text{IMP}(y, x)$</td>
+                    <td class="py-1.5 px-3">—</td>
+                    <td class="py-1.5 px-3">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Definizione 1 — Equivalenza fra enunciati e principio di Leibniz</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Due enunciati $\alpha$ e $\beta$ si dicono <strong>equivalenti</strong> sse valgono le seguenti condizioni:
+              </p>
+              <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+                <li>$\alpha$ e $\beta$ contengono gli stessi sottoenunciati ("variabili");</li>
+                <li>a input uguali (valori di verità uguali dei sottoenunciati) per $\alpha$ e $\beta$ corrisponde lo stesso output (valore di verità finale) dei due enunciati.</li>
+              </ul>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                Ad esempio, $\alpha \land \beta$ è vero se e solo se $\beta \land \alpha$ è vero, ed è falso se e solo se $\beta \land \alpha$ è falso.
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                <strong>G. W. Leibniz (1646–1716):</strong> <em>"Eadem sunt, quae sibi substitui possunt salva veritate"</em> — "[Due termini] sono uguali (<em>eadem</em>) se possono essere sostituiti senza alterare la verità [di nessuno dei due]".
+              </p>
+            </div>
+          </div>
+
+          <!-- SEZIONE 2: LA CONGIUNZIONE -->
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">2. La congiunzione ($\land$): tavola di verità, AND, intersezione, circuito in serie e porta AND</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Sia $\alpha := \text{Cagliari è una grande città}$ (enunciato semplice) e $\beta := \text{Cagliari si trova in Sardegna}$ (enunciato semplice). Allora $\alpha \land \beta := \text{Cagliari è una grande città e Cagliari si trova in Sardegna}$ è un enunciato composto. La congiunzione ("e", in simboli $\land$) è un connettivo binario applicato a due enunciati detti i <strong>due congiunti</strong> (l'input del connettivo), con output $\alpha \land \beta$.
+            </p>
+            <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+              <li>Vale <strong>$1$ (Vero)</strong> se e solo se i due congiunti sono entrambi <strong>$1$ (Vero)</strong>;</li>
+              <li>Vale <strong>$0$ (Falso)</strong> altrimenti, ossia se e soltanto se almeno uno dei due congiunti è <strong>$0$ (Falso)</strong>.</li>
+            </ul>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-emerald-300">Tavola di verità e funzione aritmetica $\text{AND}$</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Per ogni $x, y \in \{0, 1\}$, $\text{AND}(x, y) := x \cdot y$: $\text{AND}(0, 0) = 0 \cdot 0 = 0$, $\text{AND}(0, 1) = 0 \cdot 1 = 0$, $\text{AND}(1, 0) = 1 \cdot 0 = 0$, $\text{AND}(1, 1) = 1 \cdot 1 = 1$.
+                </p>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Proprietà su $\{0, 1\}$: <strong>idempotenza</strong> $\text{AND}(x, x) = x$, <strong>commutatività</strong> $\text{AND}(x, y) = \text{AND}(y, x)$, <strong>associatività</strong> $\text{AND}(x, \text{AND}(y, z)) = \text{AND}(\text{AND}(x, y), z)$, oltre a $\text{AND}(x, 0) = 0$ e $\text{AND}(x, 1) = x$.
+                </p>
+                <div class="overflow-x-auto pt-1">
+                  <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr class="border-b border-borderDark text-emerald-300">
+                        <th class="py-1.5 px-3">$\alpha$</th>
+                        <th class="py-1.5 px-3">$\beta$</th>
+                        <th class="py-1.5 px-3">$\alpha \land \beta$</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                      <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td></tr>
+                      <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td></tr>
+                      <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td></tr>
+                      <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-emerald-300">Intersezione insiemistica ($A \cap B$) e insiemi particolari</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <strong>Definizione 1:</strong> L'intersezione fra gli insiemi $A$ e $B$ è l'insieme $A \cap B := \{x \in U : x \in A \text{ e } x \in B\}$, dove $U$ è l'universo del discorso. Per sottoinsiemi $A, B, C$ di $U$ valgono: $A \cap A = A$ (idempotenza), $A \cap B = B \cap A$ (commutatività), $A \cap (B \cap C) = (A \cap B) \cap C$ (associatività).
+                </p>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <strong>Insiemi particolari:</strong> $0 \Rightarrow$ insieme vuoto ($\emptyset$, privo di elementi) e $1 \Rightarrow$ insieme universo ($U$). Valgono $A \cap \emptyset = \emptyset$ e $A \cap U = A$.
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Diagramma di Eulero-Venn dell'intersezione tra A e B">
+                    <rect x="10" y="10" width="240" height="115" rx="8" fill="#111520" stroke="#475569" stroke-width="1.5" />
+                    <text x="18" y="25" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">U</text>
+                    <circle cx="105" cy="70" r="36" fill="#22c55e" fill-opacity="0.35" stroke="#4ade80" stroke-width="1.5" />
+                    <circle cx="155" cy="70" r="36" fill="#6366f1" fill-opacity="0.35" stroke="#818cf8" stroke-width="1.5" />
+                    <text x="74" y="42" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">A</text>
+                    <text x="176" y="42" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">B</text>
+                    <text x="114" y="118" fill="#34d399" font-size="11" font-family="JetBrains Mono, monospace">A ∩ B</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-white">Circuito elettrico in serie (Claude E. Shannon, 1938)</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  In un circuito con interruttori in serie (uno dopo l'altro), indicando con <strong>$1$</strong> l'interruttore chiuso / lampadina accesa (ON) e con <strong>$0$</strong> l'interruttore aperto / lampadina spenta (OFF), la lampadina si accende se e solo se entrambi gli interruttori $A$ e $B$ sono chiusi e passa corrente.
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Circuito elettrico in serie con interruttori A e B">
+                    <line x1="35" y1="30" x2="35" y2="105" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="28" y1="58" x2="42" y2="58" stroke="#e2e8f0" stroke-width="2.5" />
+                    <line x1="31" y1="66" x2="39" y2="66" stroke="#94a3b8" stroke-width="1.8" />
+                    <text x="46" y="56" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">+</text>
+                    <text x="46" y="72" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, monospace">-</text>
+                    <line x1="35" y1="30" x2="85" y2="30" stroke="#94a3b8" stroke-width="2" />
+                    <circle cx="85" cy="30" r="2.5" fill="#e2e8f0" />
+                    <line x1="85" y1="30" x2="112" y2="20" stroke="#34d399" stroke-width="2.2" />
+                    <circle cx="115" cy="30" r="2.5" fill="#e2e8f0" />
+                    <text x="94" y="16" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">A</text>
+                    <line x1="115" y1="30" x2="135" y2="30" stroke="#94a3b8" stroke-width="2" />
+                    <circle cx="135" cy="30" r="2.5" fill="#e2e8f0" />
+                    <line x1="135" y1="30" x2="162" y2="20" stroke="#34d399" stroke-width="2.2" />
+                    <circle cx="165" cy="30" r="2.5" fill="#e2e8f0" />
+                    <text x="144" y="16" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">B</text>
+                    <line x1="165" y1="30" x2="205" y2="30" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="205" y1="30" x2="205" y2="54" stroke="#94a3b8" stroke-width="2" />
+                    <circle cx="205" cy="68" r="14" fill="#f59e0b" fill-opacity="0.3" stroke="#fbbf24" stroke-width="2" />
+                    <line x1="195" y1="58" x2="215" y2="78" stroke="#fbbf24" stroke-width="1.5" />
+                    <line x1="215" y1="58" x2="195" y2="78" stroke="#fbbf24" stroke-width="1.5" />
+                    <line x1="205" y1="82" x2="205" y2="105" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="35" y1="105" x2="205" y2="105" stroke="#94a3b8" stroke-width="2" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-white">Porte logiche e porta AND</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Una porta logica (<em>logical gate</em>) è un oggetto idealizzato o fisico che implementa un'operazione logica su uno o più input binari producendo un singolo bit in output (implementate fisicamente con diodi e attualmente con transistor MOSFET; i microprocessori possono contenere oltre 100 milioni di porte logiche). La porta <strong>AND</strong> a due input restituisce $\text{HIGH}$ ($1$) se e solo se entrambi gli input sono $\text{HIGH}$ ($1$).
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Schema della porta logica AND con ingressi A e B">
+                    <line x1="35" y1="48" x2="95" y2="48" stroke="#94a3b8" stroke-width="2.5" />
+                    <line x1="35" y1="88" x2="95" y2="88" stroke="#94a3b8" stroke-width="2.5" />
+                    <text x="18" y="52" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">A</text>
+                    <text x="18" y="92" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">B</text>
+                    <path d="M95,36 L138,36 A32,32 0 0,1 138,100 L95,100 Z" fill="#181e2e" stroke="#34d399" stroke-width="2.2" />
+                    <text x="112" y="72" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">AND</text>
+                    <line x1="170" y1="68" x2="235" y2="68" stroke="#94a3b8" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEZIONE 3: LA DISGIUNZIONE -->
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">3. La disgiunzione ($\lor$): inclusiva vs esclusiva, OR, unione, circuito in parallelo e porta OR</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Esempio: $\alpha := \text{Per avere la riduzione occorre avere meno di venti anni}$ e $\beta := \text{Per avere la riduzione occorre essere iscritti alla UIL}$; allora $\alpha \lor \beta := \text{Per avere la riduzione occorre avere meno di venti anni o essere iscritti alla UIL}$. La disgiunzione inclusiva ("o", in simboli $\lor$) è un connettivo binario applicato ai due <strong>disgiunti</strong> ($\alpha$ e $\beta$), restituendo <strong>$0$ (Falso)</strong> sse entrambi i disgiunti sono <strong>$0$ (Falso)</strong>, e <strong>$1$ (Vero)</strong> altrimenti (se almeno uno è $1$).
+            </p>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-emerald-300">Due disgiunzioni: <em>vel</em> (inclusiva) e <em>aut</em> (esclusiva)</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                In italiano la particella "o" / "oppure" ammette la <strong>disgiunzione inclusiva</strong> (latino <em>vel</em>, vera anche quando entrambi i disgiunti sono veri) e la <strong>disgiunzione esclusiva</strong> (latino <em>aut</em>, vera sse la verità di uno implica la falsità dell'altro, come in "O compri la moto o compri il trattore"). Se non specificato diversamente, si intende sempre la disgiunzione in senso inclusivo ($\lor$).
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-emerald-300">Tavola di verità e funzione aritmetica $\text{OR}$</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Per ogni $x, y \in \{0, 1\}$, $\text{OR}(x, y) := x + y - x \cdot y$: $\text{OR}(0, 0) = 0 \cdot 0 = 0$, $\text{OR}(0, 1) = 0 + 1 - 0 \cdot 1 = 1$, $\text{OR}(1, 0) = 1 - 0 + 1 \cdot 0 = 1$, $\text{OR}(1, 1) = 1 + 1 - 1 \cdot 1 = 1$.
+                </p>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Proprietà su $\{0, 1\}$: $\text{OR}(x, x) = x$ (idempotenza), $\text{OR}(x, y) = \text{OR}(y, x)$ (commutatività), $\text{OR}(x, \text{OR}(y, z)) = \text{OR}(\text{OR}(x, y), z)$ (associatività), $\text{OR}(x, 0) = x$, $\text{OR}(x, 1) = 1$.
+                </p>
+                <div class="overflow-x-auto pt-1">
+                  <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr class="border-b border-borderDark text-emerald-300">
+                        <th class="py-1.5 px-3">$\alpha$</th>
+                        <th class="py-1.5 px-3">$\beta$</th>
+                        <th class="py-1.5 px-3">$\alpha \lor \beta$</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                      <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td></tr>
+                      <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td></tr>
+                      <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td></tr>
+                      <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-emerald-300">Unione insiemistica ($A \cup B$)</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <strong>Definizione 2:</strong> L'unione fra gli insiemi $A$ e $B$ è $A \cup B := \{x \in U : x \in A \text{ o } x \in B\}$. Per sottoinsiemi $A, B, C$ di $U$ valgono: $A \cup A = A$ (idempotenza), $A \cup B = B \cup A$ (commutatività), $A \cup (B \cup C) = (A \cup B) \cup C$ (associatività).
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Diagramma di Eulero-Venn dell'unione tra A e B">
+                    <rect x="10" y="10" width="240" height="115" rx="8" fill="#111520" stroke="#475569" stroke-width="1.5" />
+                    <text x="18" y="25" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">U</text>
+                    <circle cx="96" cy="68" r="36" fill="#22c55e" fill-opacity="0.55" stroke="#4ade80" stroke-width="1.5" />
+                    <circle cx="168" cy="68" r="36" fill="#22c55e" fill-opacity="0.55" stroke="#4ade80" stroke-width="1.5" />
+                    <text x="64" y="34" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">A</text>
+                    <text x="190" y="34" fill="#e2e8f0" font-size="12" font-family="JetBrains Mono, monospace">B</text>
+                    <text x="114" y="118" fill="#34d399" font-size="11" font-family="JetBrains Mono, monospace">A ∪ B</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-white">Circuito elettrico in parallelo</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  La disgiunzione ("o") corrisponde a un circuito con due interruttori in parallelo: la lampadina si accende se e solo se almeno uno dei due interruttori $A$ o $B$ è chiuso ($1$) e la corrente passa.
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Circuito elettrico in parallelo con interruttori A e B">
+                    <line x1="30" y1="35" x2="30" y2="105" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="65" y1="35" x2="65" y2="80" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="155" y1="35" x2="155" y2="80" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="30" y1="35" x2="88" y2="35" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="118" y1="35" x2="155" y2="35" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="88" y1="35" x2="114" y2="25" stroke="#34d399" stroke-width="2.2" />
+                    <text x="102" y="21" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">A</text>
+                    <line x1="65" y1="80" x2="88" y2="80" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="118" y1="80" x2="155" y2="80" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="88" y1="80" x2="114" y2="70" stroke="#34d399" stroke-width="2.2" />
+                    <text x="102" y="66" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">B</text>
+                    <line x1="155" y1="58" x2="195" y2="58" stroke="#94a3b8" stroke-width="2" />
+                    <circle cx="209" cy="68" r="14" fill="#f59e0b" fill-opacity="0.3" stroke="#fbbf24" stroke-width="2" />
+                    <line x1="199" y1="58" x2="219" y2="78" stroke="#fbbf24" stroke-width="1.5" />
+                    <line x1="219" y1="58" x2="199" y2="78" stroke="#fbbf24" stroke-width="1.5" />
+                    <line x1="209" y1="82" x2="209" y2="105" stroke="#94a3b8" stroke-width="2" />
+                    <line x1="30" y1="105" x2="209" y2="105" stroke="#94a3b8" stroke-width="2" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+                <h3 class="text-sm font-bold text-white">Porta logica OR gate</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  La porta logica <strong>OR</strong> a due input implementa la disgiunzione logica ($\lor$): restituisce $\text{HIGH}$ ($1$) se e solo se almeno uno dei due input è $\text{HIGH}$ ($1$), e $\text{LOW}$ ($0$) quando entrambi sono $0$.
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Schema della porta logica OR">
+                    <line x1="35" y1="48" x2="105" y2="48" stroke="#94a3b8" stroke-width="2.5" />
+                    <line x1="35" y1="88" x2="105" y2="88" stroke="#94a3b8" stroke-width="2.5" />
+                    <path d="M94,36 Q114,68 94,100 Q145,100 172,68 Q145,36 94,36 Z" fill="#181e2e" stroke="#34d399" stroke-width="2.2" />
+                    <text x="122" y="72" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">OR</text>
+                    <line x1="172" y1="68" x2="235" y2="68" stroke="#94a3b8" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEZIONE 4: LA NEGAZIONE E REGOLE SULLE PARENTESI -->
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">4. La negazione ($\neg$), notazione prefissa, regole sulle parentesi, NOT, complemento e inverter</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              La <strong>negazione</strong> (in simboli $\neg$) è un connettivo <strong>unario</strong> scritto in <strong>notazione prefissa</strong> (prima dell'enunciato che si vuole negare). Se $\alpha := \text{Carlo mangia il panino}$, allora $\neg\alpha := \text{Carlo non mangia il panino}$. $\neg\alpha$ è vero ($1$) sse $\alpha$ è falso ($0$), ed è falso ($0$) sse $\alpha$ è vero ($1$). Negando $\alpha$ $n$ volte si scrive $\neg \dots \neg\alpha$ senza parentesi; per esempio $\neg\neg\alpha$ ("non non $\alpha$") è equivalente ad $\alpha$ (legge della doppia negazione; se $\alpha := \text{Gino vuole che tu vada in spiaggia}$, $\neg\neg\alpha$ formalizza "Gino non vuole che tu non vada in spiaggia").
+            </p>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Regole convenzionali sulle parentesi</h3>
+              <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1.5">
+                <li>La negazione ($\neg$) "prevale" su (o "lega" di più di) tutti i connettivi: per negare $\alpha \land \beta$ scriviamo $\neg(\alpha \land \beta)$ e per negare $\alpha \lor \beta$ scriviamo $\neg(\alpha \lor \beta)$; in $\neg\alpha \lor \beta$ o $\neg\alpha \land \beta$ la negazione si applica solo ad $\alpha$.</li>
+                <li>Congiunzione ($\land$) e disgiunzione ($\lor$) "legano" con la stessa forza: occorrono le parentesi per ottenere una formula sintatticamente ben formata. La scrittura $\alpha \land \beta \lor \gamma$ è scorretta (ambigua) perché può intendersi come $(\alpha \land \beta) \lor \gamma$ oppure $\alpha \land (\beta \lor \gamma)$, che non sono equivalenti.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Funzione aritmetica $\text{NOT}$ e leggi fondamentali</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Per ogni $x \in \{0, 1\}$: $\text{NOT}(x) := 1 - x$, con $\text{NOT}(0) := 1 - 0 = 1$ e $\text{NOT}(1) = 1 - 1 = 0$.
+              </p>
+              <ul class="list-disc list-inside text-xs sm:text-sm text-slate-300 space-y-1">
+                <li>$\text{NOT}(\text{NOT}(x)) = x$ (principio della doppia negazione): $\neg\neg\alpha$ è equivalente ad $\alpha$.</li>
+                <li>$\text{OR}(x, \text{NOT}(x)) = 1$ (principio del terzo escluso): $\alpha \lor \neg\alpha$ è sempre vero.</li>
+                <li>$\text{NOT}(\text{AND}(x, \text{NOT}(x))) = 1$ (principio di non contraddizione): $\neg(\alpha \land \neg\alpha)$ è sempre vero, ovvero $\alpha \land \neg\alpha$ non può mai essere vera.</li>
+              </ul>
+              <div class="overflow-x-auto pt-1">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr class="border-b border-borderDark text-emerald-300">
+                      <th class="py-1.5 px-3">$\alpha$ (input)</th>
+                      <th class="py-1.5 px-3">$\neg\alpha$ (output)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                    <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td></tr>
+                    <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-3">
+                <h3 class="text-sm font-bold text-white">Negazione insiemistica (complemento $\bar{A}$) e diagramma di Eulero-Venn</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <strong>Definizione 1:</strong> Il complemento dell'insieme $A$ relativamente all'universo del discorso $U$ è $\bar{A} := \{x \in U : x \notin A\}$. Con $0 \Rightarrow \emptyset$ e $1 \Rightarrow U$, per ogni sottoinsieme $A$ di $U$ valgono: $\bar{\bar{A}} = A$ (doppia negazione), $A \cup \bar{A} = U$ (terzo escluso), $\overline{A \cap \bar{A}} = U$ (non contraddizione), $\bar{U} = \emptyset$ e $\bar{\emptyset} = U$.
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Diagramma di Eulero-Venn per l'universo U e l'insieme A">
+                    <rect x="12" y="14" width="236" height="108" rx="8" fill="#fef08a" fill-opacity="0.22" stroke="#eab308" stroke-width="1.5" />
+                    <text x="20" y="30" fill="#fde047" font-size="12" font-family="JetBrains Mono, monospace">U</text>
+                    <circle cx="130" cy="68" r="36" fill="#10b981" fill-opacity="0.35" stroke="#34d399" stroke-width="1.5" />
+                    <text x="125" y="72" fill="#ecfdf5" font-size="13" font-family="JetBrains Mono, monospace">A</text>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-3">
+                <h3 class="text-sm font-bold text-white">Porta logica NOT (inverter)</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  La porta logica <strong>NOT</strong> è una porta a un solo input (e un output) che implementa la negazione logica ($\neg$): agisce come un <em>inverter</em> il cui output è <strong>$1$</strong> se e solo se l'input è <strong>$0$</strong> ($\text{NOT}(0) = 1$, $\text{NOT}(1) = 0$).
+                </p>
+                <div class="flex justify-center pt-1">
+                  <svg viewBox="0 0 260 135" class="w-full max-w-[260px] h-auto rounded-xl border border-borderDark bg-surface" role="img" aria-label="Schema della porta logica NOT">
+                    <line x1="24" y1="68" x2="88" y2="68" stroke="#94a3b8" stroke-width="2.5" />
+                    <polygon points="88,36 164,68 88,100" fill="#181e2e" stroke="#34d399" stroke-width="2.2" />
+                    <text x="98" y="72" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">NOT</text>
+                    <circle cx="171" cy="68" r="6" fill="#090b10" stroke="#34d399" stroke-width="2.2" />
+                    <line x1="177" y1="68" x2="236" y2="68" stroke="#94a3b8" stroke-width="2.5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEZIONE 5: CONDIZIONALE, BICONDIZIONALE E DIMOSTRAZIONI DI EQUIVALENZA -->
+          <div class="lesson-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-white">5. Condizionale ($\rightarrow$), bicondizionale ($\leftrightarrow$) e dimostrazioni di equivalenza</h2>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-emerald-300">Il condizionale / implicazione ($\rightarrow$) e funzione $\text{IMP}$</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Sia $\alpha := \text{aumenta l'inflazione}$ e $\beta := \text{mi rifugio in una caverna del Gennargentu}$; allora $\alpha \rightarrow \beta := \text{se aumenta l'inflazione allora mi rifugio in una caverna del Gennargentu}$. Il condizionale o implicazione ($\rightarrow$) è un connettivo binario in notazione infissa dove $\alpha$ è l'<strong>antecedente</strong> e $\beta$ è il <strong>conseguente</strong>.
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                $\alpha \rightarrow \beta$ è <strong>$0$ (Falso)</strong> se e solo se l'antecedente $\alpha$ è <strong>$1$ (Vero)</strong> e il conseguente $\beta$ è <strong>$0$ (Falso)</strong>; ha valore <strong>$1$ (Vero)</strong> nei rimanenti tre casi. Nei casi con antecedente falso si adotta il <strong>principio di Duns Scoto</strong>: <em>ex falso sequitur quodlibet</em> ("dal falso segue qualsiasi cosa scelta a piacere"), per cui da un enunciato contraddittorio consegue logicamente qualsiasi altro enunciato. La funzione aritmetica su $\{0, 1\}$ è:
+              </p>
+              <p class="text-xs sm:text-sm font-mono text-emerald-200">
+                $\text{IMP}(x, y) := (1 - x) + y - (1 - x) \cdot y = 1 - x + x \cdot y$ &nbsp;|&nbsp; $\text{IMP}(0,0)=1$, $\text{IMP}(0,1)=1$, $\text{IMP}(1,0)=0$, $\text{IMP}(1,1)=1$
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-emerald-300">Il bicondizionale / doppia implicazione / equivalenza ($\leftrightarrow$)</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                L'enunciato $\alpha \leftrightarrow \beta$ significa che se è vero $\alpha$ è vero anche $\beta$, e se è vero $\beta$ allora è vero anche $\alpha$: è vero (<strong>$1$</strong>) sse $\alpha$ e $\beta$ hanno lo stesso valore di verità, ed è equivalente a $(\alpha \rightarrow \beta) \land (\beta \rightarrow \alpha)$.
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <strong>Definizione 2:</strong> Due enunciati $\alpha$ e $\beta$ sono equivalenti se e soltanto se il valore di verità (finale) dell'enunciato $\alpha \leftrightarrow \beta$ è sempre <strong>$1$</strong>, vale a dire $\alpha \leftrightarrow \beta$ è sempre vero, ovvero $\alpha \leftrightarrow \beta$ è una <strong>verità logica (o tautologia)</strong>.
+              </p>
+
+              <div class="overflow-x-auto pt-1">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr class="border-b border-borderDark text-emerald-300">
+                      <th class="py-2 px-3">$\alpha$</th>
+                      <th class="py-2 px-3">$\beta$</th>
+                      <th class="py-2 px-3">$\alpha \rightarrow \beta$</th>
+                      <th class="py-2 px-3">$\alpha \leftrightarrow \beta$</th>
+                      <th class="py-2 px-3">$(\alpha \rightarrow \beta) \land (\beta \rightarrow \alpha)$</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                    <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td></tr>
+                    <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td></tr>
+                    <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td></tr>
+                    <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-borderDark space-y-2">
+              <h3 class="text-sm font-bold text-white">Dimostrazione di equivalenza fra $\alpha \land \beta$ e $\neg(\neg\alpha \lor \neg\beta)$</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Per dimostrare che $\alpha \land \beta$ e $\neg(\neg\alpha \lor \neg\beta)$ sono equivalenti si confrontano i valori di verità per tutte e quattro le assegnazioni di $(\alpha, \beta)$:
+              </p>
+              <div class="overflow-x-auto pt-1">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr class="border-b border-borderDark text-emerald-300">
+                      <th class="py-1.5 px-3">$\alpha$</th>
+                      <th class="py-1.5 px-3">$\beta$</th>
+                      <th class="py-1.5 px-3">$\alpha \land \beta$</th>
+                      <th class="py-1.5 px-3">$\neg\alpha$</th>
+                      <th class="py-1.5 px-3">$\neg\beta$</th>
+                      <th class="py-1.5 px-3">$\neg\alpha \lor \neg\beta$</th>
+                      <th class="py-1.5 px-3">$\neg(\neg\alpha \lor \neg\beta)$</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderDark/60 text-slate-200">
+                    <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td></tr>
+                    <tr><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td></tr>
+                    <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td></tr>
+                    <tr><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$1$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$0$</td><td class="py-1.5 px-3">$1$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                Con il <strong>Metodo 1</strong> si verificano colonne identiche ($0, 0, 0, 1$) nelle due tavole; con il <strong>Metodo 2</strong> si valuta direttamente $(\alpha \land \beta) \leftrightarrow \neg(\neg\alpha \lor \neg\beta)$, che risulta sempre $1$ (tautologia).
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <!-- ========================================================= -->
       <!-- SOTTOPAGINA QUIZ DI VERIFICA                              -->
@@ -426,7 +1055,7 @@
 
     <div id="ai-tutor-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-obsidian border border-borderDark text-slate-300 leading-relaxed">
-        Nessuna lezione è stata ancora caricata per Logica e Teoria dell'Argomentazione. Appena aggiungerai i materiali, potrò aiutarti con spiegazioni e ripasso.
+        Sono disponibili la Lezione 01 (Gli Enunciati) e la Lezione 02 (I Connettivi Logici). Chiedimi spiegazioni su definizioni, tavole di verità, funzioni aritmetiche, insiemi, circuiti, porte logiche, condizionale o equivalenze.
       </div>
     </div>
 
@@ -439,74 +1068,171 @@
   </div>
 
   <script>
+    function typesetMathElements(elements = null) {
+      if (!window.MathJax || typeof window.MathJax.typesetPromise !== 'function') return;
+      try {
+        const targets = elements
+          ? (Array.isArray(elements) ? elements : [elements]).filter(Boolean)
+          : undefined;
+        if (window.MathJax.typesetClear && targets && targets.length) {
+          window.MathJax.typesetClear(targets);
+        }
+        window.MathJax.typesetPromise(targets).catch(() => {});
+      } catch {}
+    }
+
     // =========================================================================
-    // 0. PERSISTENZA CONDIVISA (LOCALSTORAGE + COOKIE PATH=/; SAMESITE=LAX)
+    // 0. CHIAVI CONDIVISE E HELPER DI STORAGE
     // =========================================================================
     const PORTAL_KEYS = {
-      geminiApiKey: 'unica_gemini_api_key',
-      elevenApiKey: 'unica_elevenlabs_api_key',
-      ttsVoice: 'unica_tts_voice',
-      ttsRate: 'unica_tts_rate'
+      geminiApiKey: 'uni_portal_gemini_api_key',
+      elevenApiKey: 'uni_portal_elevenlabs_api_key',
+      ttsVoice: 'uni_portal_tts_voice',
+      ttsRate: 'uni_portal_tts_rate'
     };
 
-    function writeCookie(key, value, maxAgeSeconds = 31536000) {
-      try {
-        document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; max-age=${maxAgeSeconds}; path=/; SameSite=Lax`;
-      } catch {}
-    }
+    const _memoryPortalStore = {};
 
-    function readCookie(key) {
+    function getPortalData(key) {
       try {
-        const target = `${encodeURIComponent(key)}=`;
-        const parts = (document.cookie || '').split(';');
-        for (const part of parts) {
-          const trimmed = part.trim();
-          if (trimmed.startsWith(target)) {
-            return decodeURIComponent(trimmed.slice(target.length));
-          }
+        if (window.localStorage && typeof window.localStorage.getItem === 'function') {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
         }
       } catch {}
-      return '';
-    }
-
-    function deleteCookie(key) {
-      try {
-        document.cookie = `${encodeURIComponent(key)}=; max-age=0; path=/; SameSite=Lax`;
-      } catch {}
+      return Object.prototype.hasOwnProperty.call(_memoryPortalStore, key) ? _memoryPortalStore[key] : '';
     }
 
     function setPortalData(key, value) {
-      const strVal = String(value ?? '');
-      try { localStorage.setItem(key, strVal); } catch {}
-      writeCookie(key, strVal);
-    }
-
-    function getPortalData(key) {
-      let lsVal = '';
-      try { lsVal = localStorage.getItem(key) || ''; } catch {}
-      if (lsVal) return lsVal;
-      const ckVal = readCookie(key);
-      if (ckVal) {
-        try { localStorage.setItem(key, ckVal); } catch {}
-        return ckVal;
-      }
-      return '';
+      _memoryPortalStore[key] = String(value ?? '');
+      try {
+        if (window.localStorage && typeof window.localStorage.setItem === 'function') {
+          window.localStorage.setItem(key, String(value ?? ''));
+        }
+      } catch {}
     }
 
     function removePortalData(key) {
-      try { localStorage.removeItem(key); } catch {}
-      deleteCookie(key);
+      delete _memoryPortalStore[key];
+      try {
+        if (window.localStorage && typeof window.localStorage.removeItem === 'function') {
+          window.localStorage.removeItem(key);
+        }
+      } catch {}
     }
 
     // =========================================================================
-    // 1. CATALOGO DEL CORSO (VUOTO — PREDISPOSTO PER L'INSERIMENTO LEZIONI)
+    // 1. CATALOGO DEL CORSO (LEZIONE 01 E LEZIONE 02)
     // =========================================================================
     const courseCatalog = [
-      { id: 'overview', num: '00', title: 'Panoramica del Corso', subtitle: 'In attesa di caricamento lezioni', breadcrumb: 'Panoramica del Corso', ready: true }
+      { id: 'overview', num: '00', title: 'Panoramica del Corso', subtitle: 'Programma e Lezioni 01–02 disponibili', breadcrumb: 'Panoramica del Corso', ready: true },
+      { id: 'lezione-01', num: '01', title: 'Lezione 01', subtitle: 'Gli enunciati, definizioni, esempi, formalizzazione e bivalenza', breadcrumb: 'Lezione 01 • Gli Enunciati', ready: true },
+      { id: 'lezione-02', num: '02', title: 'Lezione 02', subtitle: 'I connettivi logici: equivalenza, ∧, ∨, ¬, →, ↔, insiemi, circuiti e porte', breadcrumb: 'Lezione 02 • I Connettivi Logici', ready: true }
     ];
 
-    const slideContextsByLesson = {};
-    const baseQuizQuestions = [];
+    const slideContextsByLesson = {
+      'lezione-01': `LEZIONE 01 — GLI ENUNCIATI (Docente: Prof. Giuseppe Sergioli, Tutor: Dr. Simone Pinna, UniCa):
+- Discorso dichiarativo (Aristotele, De Interpretatione): non ogni discorso è dichiarativo, ma solo quello in cui si dà il dire il vero e il falso (es. la preghiera è un discorso, ma non è né vero né falso).
+- Definizione 1: Un enunciato (o proposizione) è una configurazione linguistica per cui ha senso chiedersi se sia vera o falsa ("enunciato := discorso dichiarativo").
+- Esempi di enunciati: "Mario legge", "2 + 2 = 5", "Non piove", "Giovanni canta e Maria balla", "Tutti gli italiani che vanno in vacanza prendono l'automobile", "Il professore di logica ha i capelli verderame", "Il 26 settembre 2022 Enrico Letta ha avuto una colica renale".
+- Configurazioni linguistiche che NON sono enunciati: "Che ore sono?", "Giovanni canta ma Maria suonerà?", "Il padre di Carletto", "Per favore, apri quella porta!", "Se Andrea va in montagna, ci andrà anche Ginevra?".
+- Definizione 2: Un enunciato si dice semplice se e soltanto se (sse) non contiene altri enunciati come sue parti proprie.
+- Definizione 3: Un enunciato si dice composto se e soltanto se (sse) non è semplice.
+- Esempi di enunciati semplici: "Maria vive a Selargius", "Francesco passeggia", "La distanza chilometrica fra Decimomannu e Cagliari è maggiore di quella fra Calcutta e Ulan Bator".
+- Esempi di enunciati composti: "Oggi non piove", "Se Maria vive a Selargius, allora Francesco abita a New York", "Maurizio e Laura sono lettoni", "Oggi piove o non piove".
+- Formalizzazione generica: gli enunciati (semplici o composti) sono indicati con lettere greche minuscole α, β, γ, ... (es. "Giovanni corre", "α := Giovanni corre").
+- Logica classica degli enunciati (logica classica proposizionale): ipotesi di bivalenza (solo due valori: vero con V, T o 1; falso con F o 0) e vero-funzionalità (il valore di verità di un enunciato composto dipende esclusivamente dai valori di verità degli enunciati semplici che lo costituiscono).
+- I connettivi logici: locuzioni linguistico-sintattiche con funzione di "collante" per formare enunciati composti a partire da enunciati semplici.`,
+
+      'lezione-02': `LEZIONE 02 — I CONNETTIVI LOGICI (Docente: Prof. Giuseppe Sergioli, Tutor: Dr. Simone Pinna, UniCa — Dispense "I connettivi (1)" e "I connettivi (parte II)"):
+- Implementazioni dei connettivi logici: tavole di verità, funzioni aritmetiche (booleane), operazioni insiemistiche, circuiti logici e porte logiche (logical gates, con diodi / MOSFET, oltre 100 milioni nei microprocessori).
+- Corrispondenze linguistiche e logiche: non (¬), e (∧), o/oppure (∨), se... allora (→), se e solo se (↔).
+- Definizione 1 (Equivalenza fra enunciati): due enunciati α e β sono equivalenti sse contengono gli stessi sottoenunciati ("variabili") e a input uguali corrisponde lo stesso output (es. α ∧ β e β ∧ α). Principio di Leibniz (1646–1716): "Eadem sunt, quae sibi substitui possunt salva veritate".
+- Congiunzione (∧): connettivo binario infisso sui due congiunti α e β; vale 1 sse entrambi sono 1, e 0 altrimenti (se almeno uno è 0). Es. α := Cagliari è una grande città, β := Cagliari si trova in Sardegna.
+- Funzione aritmetica AND(x, y) := x · y su {0, 1}: AND(0,0)=0, AND(0,1)=0, AND(1,0)=0, AND(1,1)=1. Proprietà: idempotenza AND(x,x)=x, commutatività AND(x,y)=AND(y,x), associatività AND(x,AND(y,z))=AND(AND(x,y),z), AND(x,0)=0, AND(x,1)=x.
+- Intersezione insiemistica (Definizione 1): A ∩ B := {x ∈ U : x ∈ A e x ∈ B}, con 0 ⇒ insieme vuoto ∅ e 1 ⇒ insieme universo U; A ∩ A = A, A ∩ B = B ∩ A, A ∩ (B ∩ C) = (A ∩ B) ∩ C, A ∩ ∅ = ∅, A ∩ U = A.
+- Circuito elettrico in serie (Claude E. Shannon, 1938): interruttori A e B in serie; 1 = chiuso / lampadina accesa (ON), 0 = aperto / lampadina spenta (OFF); accesa sse entrambi chiusi. Porta logica AND: output HIGH (1) sse entrambi gli input sono HIGH (1).
+- Disgiunzione (∨): connettivo binario infisso sui due disgiunti α e β; vale 0 sse entrambi sono 0, e 1 altrimenti (se almeno uno è 1). Es. riduzione per meno di venti anni o iscritti alla UIL.
+- Due disgiunzioni: inclusiva (latino vel, senso predefinito) ed esclusiva (latino aut, vera sse la verità di uno implica la falsità dell'altro, es. "O compri la moto o compri il trattore").
+- Funzione aritmetica OR(x, y) := x + y - x · y su {0, 1}: OR(0,0)=0, OR(0,1)=1, OR(1,0)=1, OR(1,1)=1. Proprietà: idempotenza, commutatività, associatività, OR(x,0)=x, OR(x,1)=1.
+- Unione insiemistica (Definizione 2): A ∪ B := {x ∈ U : x ∈ A o x ∈ B}; idempotenza, commutatività, associatività. Circuito elettrico in parallelo: lampadina accesa sse almeno uno tra A e B è chiuso. Porta logica OR: output HIGH (1) sse almeno uno degli input è HIGH (1).
+- Negazione (¬): connettivo unario in notazione prefissa (es. α := Carlo mangia il panino; ¬α = Carlo non mangia il panino). ¬α è 1 sse α è 0; ¬α è 0 sse α è 1. Doppia negazione: ¬¬α equivale ad α (es. α := Gino vuole che tu vada in spiaggia).
+- Regole sulle parentesi: ¬ lega più di ∧ e ∨ (¬(α ∧ β), ¬(α ∨ β); in ¬α ∨ β o ¬α ∧ β la negazione vale solo per α). ∧ e ∨ legano con la stessa forza e richiedono parentesi per evitare ambiguità come α ∧ β ∨ γ.
+- Funzione aritmetica NOT(x) := 1 - x su {0, 1}: NOT(0)=1, NOT(1)=0; NOT(NOT(x))=x (doppia negazione); OR(x, NOT(x))=1 (terzo escluso); NOT(AND(x, NOT(x)))=1 (non contraddizione).
+- Negazione insiemistica (Definizione 1): complemento Ā := {x ∈ U : x ∉ A}; Ā̄ = A, A ∪ Ā = U, (A ∩ Ā)̄ = U, Ū = ∅, ∅̄ = U. Porta logica NOT (inverter): output 1 sse input 0.
+- Condizionale / implicazione (α → β): antecedente α, conseguente β (es. α := aumenta l'inflazione, β := mi rifugio in una caverna del Gennargentu). Falso (0) sse α è 1 e β è 0; vero (1) nei rimanenti tre casi; principio di Duns Scoto ("ex falso sequitur quodlibet"). Funzione IMP(x, y) := (1 - x) + y - (1 - x)·y = 1 - x + x·y.
+- Bicondizionale / doppia implicazione (α ↔ β): vero (1) sse α e β hanno stesso valore di verità; equivalente a (α → β) ∧ (β → α). Definizione 2: α e β sono equivalenti sse α ↔ β è sempre 1 (verità logica o tautologia).
+- Dimostrazione di equivalenza tra α ∧ β e ¬(¬α ∨ ¬β): valori 0, 0, 0, 1 per (0,0), (0,1), (1,0), (1,1) (Metodo 1 con confronto di tavole e Metodo 2 con (α ∧ β) ↔ ¬(¬α ∨ ¬β) sempre 1).`
+    };
+
+    const baseQuizQuestions = [
+      {
+        lesson: 'Lezione 01',
+        question: 'Secondo la Definizione 1 della Lezione 1, che cos\'è un enunciato?',
+        options: [
+          'Una configurazione linguistica per cui ha senso chiedersi se sia vera o falsa',
+          'Qualsiasi frase grammaticalmente corretta, incluse domande e comandi',
+          'Un enunciato che contiene sempre almeno due variabili proposizionali'
+        ],
+        correct: 0,
+        explanation: 'Un enunciato (o proposizione) è una configurazione linguistica per cui ha senso chiedersi se sia vera o falsa; domande come "Che ore sono?" o comandi non sono enunciati.'
+      },
+      {
+        lesson: 'Lezione 01',
+        question: 'Quale delle seguenti espressioni NON è un enunciato?',
+        options: [
+          '2 + 2 = 5',
+          'Il padre di Carletto',
+          'Mario legge'
+        ],
+        correct: 1,
+        explanation: '"Il padre di Carletto" è un\'espressione nominale e non un discorso dichiarativo a cui si attribuisca vero o falso.'
+      },
+      {
+        lesson: 'Lezione 02',
+        question: 'Qual è la differenza tra disgiunzione inclusiva (vel) e disgiunzione esclusiva (aut)?',
+        options: [
+          'La disgiunzione inclusiva è vera anche quando entrambi i disgiunti sono 1, mentre quella esclusiva (aut) richiede che la verità di uno implichi la falsità dell\'altro',
+          'La disgiunzione inclusiva è unaria e quella esclusiva è binaria',
+          'Non vi è alcuna differenza: entrambi i termini indicano sempre la falsità quando un disgiunto è 1'
+        ],
+        correct: 0,
+        explanation: 'La disgiunzione inclusiva (latino vel) è falsa solo quando entrambi i disgiunti sono 0, mentre quella esclusiva (latino aut) esclude che entrambi siano veri.'
+      },
+      {
+        lesson: 'Lezione 02',
+        question: 'Quale circuito elettrico e quale funzione aritmetica corrispondono alla congiunzione logica (∧)?',
+        options: [
+          'Un circuito in parallelo e la funzione OR(x, y) = x + y - x·y',
+          'Un circuito in serie e la funzione AND(x, y) = x · y',
+          'Un inverter singolo e la funzione NOT(x) = 1 - x'
+        ],
+        correct: 1,
+        explanation: 'La congiunzione corrisponde a interruttori in serie (la lampadina si accende sse entrambi sono chiusi) e alla funzione AND(x, y) = x · y, che vale 1 sse x = 1 e y = 1.'
+      },
+      {
+        lesson: 'Lezione 02',
+        question: 'In quali casi il condizionale α → β è falso (0) nella logica classica proposizionale?',
+        options: [
+          'Quando l\'antecedente α è 0 e il conseguente β è 0',
+          'Quando l\'antecedente α è 1 e il conseguente β è 0',
+          'Quando l\'antecedente α è 0 e il conseguente β è 1'
+        ],
+        correct: 1,
+        explanation: 'Il condizionale α → β è falso (0) se e solo se α è vero (1) e β è falso (0); è vero (1) nei rimanenti tre casi, in accordo anche con il principio di Duns Scoto.'
+      },
+      {
+        lesson: 'Lezione 02',
+        question: 'Secondo la Definizione 2 con il bicondizionale, quando due enunciati α e β sono equivalenti?',
+        options: [
+          'Quando α ↔ β è sempre 1 (cioè è una verità logica o tautologia)',
+          'Quando α ↔ β è falso almeno una volta',
+          'Quando contengono lettere greche diverse e hanno tavole opposte'
+        ],
+        correct: 0,
+        explanation: 'Due enunciati α e β sono equivalenti sse il valore di verità finale di α ↔ β è sempre 1 (una tautologia), ovvero assumono sempre lo stesso valore di verità.'
+      }
+    ];
 
     let activeQuizQuestions = [...baseQuizQuestions];
     let selectedQuizLessons = new Set(
@@ -576,6 +1302,7 @@
       }
 
       container.innerHTML = html;
+      typesetMathElements(container);
     }
 
     function filterSidebarMode(mode) {
@@ -638,6 +1365,8 @@
           `;
         })
         .join('');
+
+      typesetMathElements(grid);
     }
 
     function navigateTo(subpageId, updateHash = true) {
@@ -672,6 +1401,7 @@
 
       renderSidebarList();
       closeMobileSidebar();
+      typesetMathElements(targetPanel);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (updateHash) {
@@ -872,10 +1602,12 @@
     }
 
     function restoreHighlightedElement() {
-      if (activeHighlightedEl) {
-        activeHighlightedEl.classList.remove('tts-active-block');
+      const targetEl = activeHighlightedEl;
+      if (targetEl) {
+        targetEl.classList.remove('tts-active-block');
         if (activeOriginalHtml !== null) {
-          activeHighlightedEl.innerHTML = activeOriginalHtml;
+          targetEl.innerHTML = activeOriginalHtml;
+          typesetMathElements(targetEl);
         }
       }
       activeHighlightedEl = null;
@@ -897,7 +1629,6 @@
       });
     }
 
-    // Calcola pesi proporzionali per allineare le parole alla durata reale del flusso audio TTS Google
     function computeWordWeights(wordRanges) {
       return wordRanges.map((w) => {
         const rawText = (w.span.textContent || '').trim();
@@ -957,7 +1688,6 @@
         const estimatedWordMs = Math.round((nextDurations[cursor] || 240) * 1.28);
         let delayMs = estimatedWordMs;
 
-        // Se disponibile il progresso reale dell'audio Google TTS, calibra il ritardo evitando salti troppo bruschi
         if (typeof getProgressRatio === 'function') {
           const progress = getProgressRatio();
           const sliceIdx = Math.max(0, Math.min(cumulativeRatios.length - 1, cursor - startWordIdx));
@@ -968,7 +1698,6 @@
             if (remainingMs > 120) {
               delayMs = Math.max(140, Math.min(2600, Math.round(remainingMs)));
             } else {
-              // Mantieni un passo naturale anche se il progresso stimato è avanti rispetto alla voce
               delayMs = Math.max(140, Math.min(estimatedWordMs, 650));
             }
           }
@@ -1003,7 +1732,6 @@
     }
 
     function prepareElementWordSpans(el) {
-      // Riutilizza gli .tts-word-span esistenti senza ricostruire il DOM se il blocco è già attivo
       if (activeHighlightedEl === el) {
         const existingSpans = Array.from(el.querySelectorAll('.tts-word-span'));
         if (existingSpans.length > 0) {
@@ -1162,14 +1890,14 @@
       if (!activePanel) return [];
 
       const candidates = Array.from(
-        activePanel.querySelectorAll('h1, h2, h3, p, li, .grid > div')
+        activePanel.querySelectorAll('h1, h2, h3, p, li, th, td, .grid > div')
       );
       const uniqueElements = [];
 
       candidates.forEach((el) => {
         if (el.closest('button')) return;
-        const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-        if (text.length < 3) return;
+        const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!text) return;
         const hasChildCandidate = candidates.some((other) => other !== el && el.contains(other));
         if (!hasChildCandidate) {
           uniqueElements.push({ el, text });
@@ -1237,12 +1965,6 @@
         : cleanSpeechText;
       const chunks = splitTextIntoChunks(textToSpeak || cleanSpeechText, 180);
       const totalChars = Math.max(1, chunks.reduce((sum, c) => sum + c.length, 0));
-      const chunkCharPrefix = [];
-      let accChars = 0;
-      for (const c of chunks) {
-        chunkCharPrefix.push(accChars);
-        accChars += c.length + 1;
-      }
 
       let chunkIndex = 0;
       let audioFinished = false;
@@ -1265,10 +1987,7 @@
         }
 
         let currentChunkElapsedMs = 0;
-        let currentChunkTotalMs = estimateChunkDurationMs(chunks[Math.min(chunkIndex, chunks.length - 1)] || '', curRate);
-
         if (browserFallbackAudioEl && Number.isFinite(browserFallbackAudioEl.duration) && browserFallbackAudioEl.duration > 0) {
-          currentChunkTotalMs = (browserFallbackAudioEl.duration * 1000) / curRate;
           currentChunkElapsedMs = (browserFallbackAudioEl.currentTime * 1000) / curRate;
         } else if (chunkStartPerfMs > 0) {
           currentChunkElapsedMs = Math.max(0, performance.now() - chunkStartPerfMs);
@@ -1314,7 +2033,6 @@
         );
       };
 
-      // Evidenzia subito la parola iniziale e avvia la sequenza appena parte il chunk
       if (wordRanges.length > 0) {
         wordRanges.forEach((w, i) => {
           if (i === safeStartIdx) w.span.classList.add('tts-word-highlight');
@@ -1444,8 +2162,8 @@
 
         const nextIdx = idx + 1;
         if (nextIdx < ttsBlocks.length) {
-          const nextCleanText = sanitizeTextForSpeech((ttsBlocks[nextIdx].el.innerText || '').replace(/\s+/g, ' ').trim());
-          if (nextCleanText.length >= 3) {
+          const nextCleanText = sanitizeTextForSpeech((ttsBlocks[nextIdx].el.innerText || ttsBlocks[nextIdx].el.textContent || '').replace(/\s+/g, ' ').trim());
+          if (nextCleanText.length >= 1) {
             elevenPrefetchedBlockIdx = nextIdx;
             elevenPrefetchedBlobPromise = fetchElevenLabsAudioBlob(nextCleanText, voiceId).catch(() => null);
           }
@@ -1504,12 +2222,73 @@
     }
 
     function sanitizeTextForSpeech(rawText) {
-      return (rawText || '')
-        .replace(/[◈•●✓✕▶⏸🔊⏹↗←→↓↑↔⇒⇔━─│┌┐└┘├┤┬┴┼═║]/g, ' ')
+      let s = String(rawText || '');
+
+      // Rimuove delimitatori matematici LaTeX $ ... $ e $$ ... $$ preservando il contenuto interno
+      s = s.replace(/\$\$([\s\S]*?)\$\$/g, ' $1 ');
+      s = s.replace(/\$([^$\n]+?)\$/g, ' $1 ');
+
+      // Converte comandi e funzioni LaTeX comuni in italiano naturale
+      s = s
+        .replace(/\\text\{NOT\}/gi, ' not ')
+        .replace(/\\text\{AND\}/gi, ' and ')
+        .replace(/\\text\{OR\}/gi, ' or ')
+        .replace(/\\text\{IMP\}/gi, ' imp ')
+        .replace(/\\text\{e\}/gi, ' e ')
+        .replace(/\\text\{o\}/gi, ' o ')
+        .replace(/\\text\{([^}]*)\}/gi, ' $1 ')
+        .replace(/\\mathrm\{([^}]*)\}/gi, ' $1 ')
+        .replace(/\\mathbf\{([^}]*)\}/gi, ' $1 ')
+        .replace(/\\bar\{\\bar\{([^}]+)\}\}/g, ' complemento del complemento di $1 ')
+        .replace(/\\bar\{([^}]+)\}/g, ' complemento di $1 ')
+        .replace(/\\overline\{([^}]+)\}/g, ' complemento di $1 ')
+        .replace(/\\neg\b/g, ' non ')
+        .replace(/\\land\b/g, ' e ')
+        .replace(/\\lor\b/g, ' o ')
+        .replace(/\\leftrightarrow\b/g, ' se e solo se ')
+        .replace(/\\rightarrow\b/g, ' implica ')
+        .replace(/\\to\b/g, ' implica ')
+        .replace(/\\cdot\b/g, ' per ')
+        .replace(/\\times\b/g, ' per ')
+        .replace(/\\cap\b/g, ' intersezione ')
+        .replace(/\\cup\b/g, ' unione ')
+        .replace(/\\notin\b/g, ' non appartiene a ')
+        .replace(/\\in\b/g, ' appartiene a ')
+        .replace(/\\emptyset\b/g, ' insieme vuoto ')
+        .replace(/\\alpha\b/g, ' alfa ')
+        .replace(/\\beta\b/g, ' beta ')
+        .replace(/\\gamma\b/g, ' gamma ')
+        .replace(/\\delta\b/g, ' delta ')
+        .replace(/\\le\b|\\leq\b/g, ' minore o uguale a ')
+        .replace(/\\ge\b|\\geq\b/g, ' maggiore o uguale a ')
+        .replace(/\\neq\b/g, ' diverso da ')
+        .replace(/\\[a-zA-Z]+/g, ' ');
+
+      // Converte simboli unicode logici, insiemistici e operatori aritmetici
+      s = s
+        .replace(/:=/g, ' uguale per definizione a ')
+        .replace(/↔/g, ' se e solo se ')
+        .replace(/→|⇒|⇔/g, ' implica ')
+        .replace(/∧/g, ' e ')
+        .replace(/∨/g, ' o ')
+        .replace(/¬/g, ' non ')
+        .replace(/∩/g, ' intersezione ')
+        .replace(/∪/g, ' unione ')
+        .replace(/∉/g, ' non appartiene a ')
+        .replace(/∈/g, ' appartiene a ')
+        .replace(/∅/g, ' insieme vuoto ')
+        .replace(/·|×/g, ' per ')
+        .replace(/\+/g, ' più ')
+        .replace(/−|–|—/g, ' meno ')
+        .replace(/=/g, ' uguale ')
         .replace(/≠/g, ' diverso da ')
         .replace(/≈/g, ' circa ')
+        .replace(/[{}()[\]|]/g, ' ')
+        .replace(/[◈•●✓✕▶⏸🔊⏹↗←→↓↑━─│┌┐└┘├┤┬┴┼═║]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+
+      return s;
     }
 
     function speakBlockAt(idx, sessionId, startWordIdx = 0) {
@@ -1936,6 +2715,8 @@
           `;
         })
         .join('');
+
+      typesetMathElements(container);
     }
 
     function checkQuizScore() {
@@ -1968,6 +2749,7 @@
           expEl.className = 'p-3 rounded-xl text-xs leading-relaxed bg-amber-950/40 border border-amber-500/35 text-amber-200';
           expEl.innerHTML = `<strong>! Nessuna risposta selezionata.</strong> ${q.explanation}`;
         }
+        typesetMathElements(expEl);
       });
 
       const scoreEl = document.getElementById('quiz-score-display');
@@ -2294,6 +3076,7 @@ Nota: il campo "lesson" deve essere uno tra: ${allowedTitles}.`;
       }
       div.textContent = text;
       box.appendChild(div);
+      typesetMathElements(div);
       box.scrollTop = box.scrollHeight;
     }
 
@@ -2385,6 +3168,8 @@ ${currentContext}`;
       const initialHash = (window.location.hash || '').replace(/^#/, '');
       if (initialHash && document.getElementById(initialHash)) {
         navigateTo(initialHash, false);
+      } else {
+        typesetMathElements(document.querySelector('.subpage-panel.active'));
       }
     });
   </script>
