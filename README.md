@@ -1,6 +1,6 @@
 Link: https://goodwitchlalya.github.io/RipassoInterattivo/
 
-Versione 2.1
+Versione 2.2
 
 ### Corsi:
 
