@@ -1,15 +1,39 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it" class="dark" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portale Universitario — Appunti e Quiz</title>
+  <script>
+    // Pre-caricamento immediato del tema per evitare qualsiasi flash visivo
+    (function () {
+      const validThemes = ['obsidian', 'adwaita-dark', 'adwaita-light', 'oled-black', 'nord', 'dracula', 'gruvbox-dark', 'solarized-dark'];
+      let saved = '';
+      try { saved = localStorage.getItem('unica_portal_theme') || ''; } catch (e) {}
+      if (!saved) {
+        try {
+          const match = document.cookie.match(/(?:^|;\s*)unica_portal_theme=([^;]+)/);
+          if (match) saved = decodeURIComponent(match[1]);
+        } catch (e) {}
+      }
+      const theme = validThemes.includes(saved) ? saved : 'obsidian';
+      const root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      if (theme === 'adwaita-light') {
+        root.classList.remove('dark');
+        root.style.colorScheme = 'light';
+      } else {
+        root.classList.add('dark');
+        root.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
-    // Configurazione colori e font per il dark theme del sito
+    // Configurazione colori e font collegati alle variabili CSS del tema attivo
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -19,56 +43,294 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            obsidian: '#090b10',
-            surface: '#111520',
-            surfaceLight: '#181e2e',
-            borderDark: '#232b40',
+            obsidian: 'var(--bg-main)',
+            surface: 'var(--bg-surface)',
+            surfaceLight: 'var(--bg-surface-light)',
+            borderDark: 'var(--border-color)',
           },
         },
       },
     };
   </script>
   <style>
+    /* =====================================================================
+       DEFINIZIONE VARIABILI CSS PER GLI 8 TEMI LINUX DESKTOP
+       ===================================================================== */
+    :root,
+    html[data-theme="obsidian"] {
+      --bg-main: #0B0F17;
+      --bg-main-rgb: 11, 15, 23;
+      --bg-surface: #111827;
+      --bg-surface-rgb: 17, 24, 39;
+      --bg-surface-light: #1E293B;
+      --border-color: #1F2937;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-border: rgba(16, 185, 129, 0.42);
+      --accent-text: #6EE7B7;
+      --card-grad-top: rgba(30, 41, 59, 0.65);
+      --card-grad-bottom: rgba(17, 24, 39, 0.94);
+      --card-border: rgba(51, 65, 85, 0.58);
+      --hero-glow: rgba(16, 185, 129, 0.16);
+      --hero-glow-sec: rgba(99, 102, 241, 0.08);
+      --hero-border: rgba(16, 185, 129, 0.30);
+      --shadow-color: rgba(0, 0, 0, 0.68);
+      --scroll-thumb: #1f2937;
+      --scroll-thumb-hover: #334155;
+    }
+
+    html[data-theme="adwaita-dark"] {
+      --bg-main: #1e1e1e;
+      --bg-main-rgb: 30, 30, 30;
+      --bg-surface: #242424;
+      --bg-surface-rgb: 36, 36, 36;
+      --bg-surface-light: #303030;
+      --border-color: #3d3d3d;
+      --text-primary: #ffffff;
+      --text-secondary: #deddda;
+      --text-muted: #9a9996;
+      --accent: #3584e4;
+      --accent-hover: #1c71d8;
+      --accent-soft: rgba(53, 132, 228, 0.18);
+      --accent-border: rgba(53, 132, 228, 0.45);
+      --accent-text: #99c1f1;
+      --card-grad-top: rgba(48, 48, 48, 0.72);
+      --card-grad-bottom: rgba(36, 36, 36, 0.96);
+      --card-border: rgba(77, 77, 77, 0.65);
+      --hero-glow: rgba(53, 132, 228, 0.16);
+      --hero-glow-sec: rgba(153, 193, 241, 0.06);
+      --hero-border: rgba(53, 132, 228, 0.35);
+      --shadow-color: rgba(0, 0, 0, 0.6);
+      --scroll-thumb: #3d3d3d;
+      --scroll-thumb-hover: #525252;
+    }
+
+    html[data-theme="adwaita-light"] {
+      --bg-main: #fafafa;
+      --bg-main-rgb: 250, 250, 250;
+      --bg-surface: #ffffff;
+      --bg-surface-rgb: 255, 255, 255;
+      --bg-surface-light: #ebebeb;
+      --border-color: #dcdcdc;
+      --text-primary: #1e2326;
+      --text-secondary: #2e3436;
+      --text-muted: #5e666b;
+      --accent: #1c71d8;
+      --accent-hover: #1a5fb4;
+      --accent-soft: rgba(28, 113, 216, 0.12);
+      --accent-border: rgba(28, 113, 216, 0.36);
+      --accent-text: #1a5fb4;
+      --card-grad-top: rgba(255, 255, 255, 0.96);
+      --card-grad-bottom: rgba(246, 246, 246, 0.98);
+      --card-border: rgba(205, 205, 205, 0.85);
+      --hero-glow: rgba(28, 113, 216, 0.10);
+      --hero-glow-sec: rgba(53, 132, 228, 0.05);
+      --hero-border: rgba(28, 113, 216, 0.28);
+      --shadow-color: rgba(15, 23, 42, 0.09);
+      --scroll-thumb: #c8c8c8;
+      --scroll-thumb-hover: #a8a8a8;
+    }
+
+    html[data-theme="oled-black"] {
+      --bg-main: #000000;
+      --bg-main-rgb: 0, 0, 0;
+      --bg-surface: #0a0a0a;
+      --bg-surface-rgb: 10, 10, 10;
+      --bg-surface-light: #141414;
+      --border-color: #1f1f1f;
+      --text-primary: #ffffff;
+      --text-secondary: #e5e7eb;
+      --text-muted: #9ca3af;
+      --accent: #00e676;
+      --accent-hover: #00c853;
+      --accent-soft: rgba(0, 230, 118, 0.15);
+      --accent-border: rgba(0, 230, 118, 0.42);
+      --accent-text: #69f0ae;
+      --card-grad-top: rgba(20, 20, 20, 0.8);
+      --card-grad-bottom: rgba(10, 10, 10, 0.98);
+      --card-border: rgba(38, 38, 38, 0.85);
+      --hero-glow: rgba(0, 230, 118, 0.13);
+      --hero-glow-sec: rgba(105, 240, 174, 0.04);
+      --hero-border: rgba(0, 230, 118, 0.32);
+      --shadow-color: rgba(0, 0, 0, 0.9);
+      --scroll-thumb: #1f1f1f;
+      --scroll-thumb-hover: #333333;
+    }
+
+    html[data-theme="nord"] {
+      --bg-main: #2e3440;
+      --bg-main-rgb: 46, 52, 64;
+      --bg-surface: #3b4252;
+      --bg-surface-rgb: 59, 66, 82;
+      --bg-surface-light: #434c5e;
+      --border-color: #4c566a;
+      --text-primary: #eceff4;
+      --text-secondary: #e5e9f0;
+      --text-muted: #d8dee9;
+      --accent: #88c0d0;
+      --accent-hover: #81a1c1;
+      --accent-soft: rgba(136, 192, 208, 0.18);
+      --accent-border: rgba(136, 192, 208, 0.45);
+      --accent-text: #8fbcbb;
+      --card-grad-top: rgba(67, 76, 94, 0.72);
+      --card-grad-bottom: rgba(59, 66, 82, 0.95);
+      --card-border: rgba(76, 86, 106, 0.75);
+      --hero-glow: rgba(136, 192, 208, 0.16);
+      --hero-glow-sec: rgba(129, 161, 193, 0.07);
+      --hero-border: rgba(136, 192, 208, 0.35);
+      --shadow-color: rgba(18, 22, 29, 0.65);
+      --scroll-thumb: #4c566a;
+      --scroll-thumb-hover: #5e6a82;
+    }
+
+    html[data-theme="dracula"] {
+      --bg-main: #282a36;
+      --bg-main-rgb: 40, 42, 54;
+      --bg-surface: #343746;
+      --bg-surface-rgb: 52, 55, 70;
+      --bg-surface-light: #44475a;
+      --border-color: #6272a4;
+      --text-primary: #f8f8f2;
+      --text-secondary: #e6e6df;
+      --text-muted: #bd93f9;
+      --accent: #bd93f9;
+      --accent-hover: #a875f5;
+      --accent-soft: rgba(189, 147, 249, 0.18);
+      --accent-border: rgba(189, 147, 249, 0.48);
+      --accent-text: #50fa7b;
+      --card-grad-top: rgba(68, 71, 90, 0.68);
+      --card-grad-bottom: rgba(52, 55, 70, 0.95);
+      --card-border: rgba(98, 114, 164, 0.55);
+      --hero-glow: rgba(189, 147, 249, 0.18);
+      --hero-glow-sec: rgba(80, 250, 123, 0.06);
+      --hero-border: rgba(189, 147, 249, 0.38);
+      --shadow-color: rgba(15, 16, 22, 0.72);
+      --scroll-thumb: #44475a;
+      --scroll-thumb-hover: #6272a4;
+    }
+
+    html[data-theme="gruvbox-dark"] {
+      --bg-main: #282828;
+      --bg-main-rgb: 40, 40, 40;
+      --bg-surface: #32302f;
+      --bg-surface-rgb: 50, 48, 47;
+      --bg-surface-light: #3c3836;
+      --border-color: #504945;
+      --text-primary: #fbf1c7;
+      --text-secondary: #ebdbb2;
+      --text-muted: #bdaea0;
+      --accent: #fabd2f;
+      --accent-hover: #d79921;
+      --accent-soft: rgba(250, 189, 47, 0.17);
+      --accent-border: rgba(250, 189, 47, 0.45);
+      --accent-text: #b8bb26;
+      --card-grad-top: rgba(60, 56, 54, 0.72);
+      --card-grad-bottom: rgba(50, 48, 47, 0.96);
+      --card-border: rgba(80, 73, 69, 0.75);
+      --hero-glow: rgba(250, 189, 47, 0.15);
+      --hero-glow-sec: rgba(184, 187, 38, 0.06);
+      --hero-border: rgba(250, 189, 47, 0.35);
+      --shadow-color: rgba(15, 14, 14, 0.72);
+      --scroll-thumb: #504945;
+      --scroll-thumb-hover: #665c54;
+    }
+
+    html[data-theme="solarized-dark"] {
+      --bg-main: #002b36;
+      --bg-main-rgb: 0, 43, 54;
+      --bg-surface: #073642;
+      --bg-surface-rgb: 7, 54, 66;
+      --bg-surface-light: #0d4654;
+      --border-color: #1c5866;
+      --text-primary: #fdf6e3;
+      --text-secondary: #eee8d5;
+      --text-muted: #93a1a1;
+      --accent: #2aa198;
+      --accent-hover: #21857d;
+      --accent-soft: rgba(42, 161, 152, 0.18);
+      --accent-border: rgba(42, 161, 152, 0.45);
+      --accent-text: #2aa198;
+      --card-grad-top: rgba(13, 70, 84, 0.7);
+      --card-grad-bottom: rgba(7, 54, 66, 0.96);
+      --card-border: rgba(28, 88, 102, 0.72);
+      --hero-glow: rgba(42, 161, 152, 0.18);
+      --hero-glow-sec: rgba(38, 139, 210, 0.07);
+      --hero-border: rgba(42, 161, 152, 0.38);
+      --shadow-color: rgba(0, 20, 26, 0.75);
+      --scroll-thumb: #1c5866;
+      --scroll-thumb-hover: #267082;
+    }
+
     html {
       scroll-behavior: smooth;
-      background-color: #090b10;
-      color: #e2e8f0;
+      background-color: var(--bg-main);
+      color: var(--text-secondary);
     }
     body {
-      background-color: #090b10;
+      background-color: var(--bg-main);
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(139, 92, 246, 0.14), transparent),
-        radial-gradient(ellipse 50% 40% at 95% 20%, rgba(16, 185, 129, 0.06), transparent);
-      color: #e2e8f0;
+        radial-gradient(ellipse 80% 45% at 50% -10%, var(--hero-glow), transparent),
+        radial-gradient(ellipse 50% 40% at 95% 20%, var(--hero-glow-sec), transparent);
+      color: var(--text-secondary);
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+
+    /* Mappatura classi utilitarie sulle variabili CSS attive */
+    .text-white { color: var(--text-primary) !important; }
+    .text-slate-200 { color: var(--text-secondary) !important; }
+    .text-slate-300 { color: var(--text-secondary) !important; }
+    .text-slate-400 { color: var(--text-muted) !important; }
+    .text-emerald-400, .text-emerald-300 { color: var(--accent-text) !important; }
+    .bg-emerald-600 { background-color: var(--accent) !important; }
+    .hover\:bg-emerald-500:hover { background-color: var(--accent-hover) !important; }
+
+    /* Contrasti dedicati per il tema chiaro Adwaita Light */
+    html[data-theme="adwaita-light"] .text-violet-300,
+    html[data-theme="adwaita-light"] .text-violet-400\/90 { color: #5e35b1 !important; }
+    html[data-theme="adwaita-light"] .text-sky-300,
+    html[data-theme="adwaita-light"] .text-sky-300\/60 { color: #0277bd !important; }
+    html[data-theme="adwaita-light"] .text-amber-300 { color: #b45309 !important; }
+    html[data-theme="adwaita-light"] .text-rose-400,
+    html[data-theme="adwaita-light"] .text-rose-300 { color: #be123c !important; }
+    html[data-theme="adwaita-light"] .uni-logo-badge { color: #ffffff !important; }
+    html[data-theme="adwaita-light"] .btn-primary-contrast { color: #ffffff !important; }
+    html[data-theme="adwaita-light"] .theme-item-active { color: var(--text-primary) !important; }
+
     /* Stile card uniforme con profondità visiva */
     .lesson-card {
-      background: linear-gradient(180deg, rgba(24, 30, 46, 0.65) 0%, rgba(17, 21, 32, 0.92) 100%);
-      border: 1px solid rgba(51, 65, 95, 0.55);
-      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(180deg, var(--card-grad-top) 0%, var(--card-grad-bottom) 100%);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 30px -15px var(--shadow-color);
     }
     .lesson-hero {
       background:
-        radial-gradient(120% 100% at 100% 0%, rgba(139, 92, 246, 0.16) 0%, transparent 55%),
-        linear-gradient(180deg, rgba(24, 30, 46, 0.9) 0%, rgba(17, 21, 32, 0.98) 100%);
-      border: 1px solid rgba(139, 92, 246, 0.28);
-      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+        radial-gradient(120% 100% at 100% 0%, var(--hero-glow) 0%, transparent 55%),
+        linear-gradient(180deg, var(--card-grad-top) 0%, var(--card-grad-bottom) 100%);
+      border: 1px solid var(--hero-border);
+      box-shadow: 0 18px 40px -20px var(--shadow-color);
     }
-    /* Scrollbar scura discreta */
+    .header-glass {
+      background-color: rgba(var(--bg-main-rgb), 0.86);
+    }
+    /* Scrollbar custom collegata al tema */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: #090b10;
+      background: var(--bg-main);
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e2638;
+      background: var(--scroll-thumb);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #2e3a54;
+      background: var(--scroll-thumb-hover);
     }
   </style>
 </head>
@@ -87,10 +349,10 @@
   </div>
 
   <!-- BARRA SUPERIORE FISSA -->
-  <header class="sticky top-0 z-30 bg-obsidian/85 backdrop-blur-xl border-b border-borderDark/80">
+  <header class="sticky top-0 z-30 header-glass backdrop-blur-xl border-b border-borderDark/80">
     <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" class="flex h-9 w-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 items-center justify-center text-white font-mono font-extrabold text-xs shadow-lg shadow-violet-950/60 shrink-0 hover:brightness-110 transition" title="Home del Portale">
+        <a href="index.html" class="uni-logo-badge flex h-9 w-9 rounded-xl items-center justify-center font-mono font-extrabold text-xs shadow-lg shrink-0 hover:brightness-110 transition" style="background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #ffffff;" title="Home del Portale">
           UNI
         </a>
         <div class="min-w-0">
@@ -100,6 +362,27 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- SELETTORE TEMI DESKTOP LINUX -->
+        <div id="theme-switcher-container" class="relative">
+          <button id="theme-menu-btn" type="button" onclick="toggleThemeMenu(event)" aria-haspopup="true" aria-expanded="false" title="Cambia tema ambiente desktop Linux" class="px-2.5 sm:px-3 py-2 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-200 flex items-center gap-2 transition">
+            <span id="theme-active-swatch" class="h-3 w-3 rounded-full border border-white/30 shrink-0" style="background: linear-gradient(135deg, #0B0F17 50%, #10B981 50%);"></span>
+            <span id="theme-active-label" class="hidden xl:inline max-w-[115px] truncate">Obsidian</span>
+            <svg class="w-3 h-3 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="theme-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-surface border border-borderDark shadow-2xl p-2 z-[60] space-y-1">
+            <div class="px-2.5 py-1.5 border-b border-borderDark flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">TEMA DESKTOP LINUX</span>
+              <span class="text-[10px] font-mono text-emerald-400">DE / TTY</span>
+            </div>
+            <div id="theme-options-list" class="max-h-80 overflow-y-auto space-y-1 pt-0.5">
+              <!-- Popolato via JS -->
+            </div>
+          </div>
+        </div>
+
         <!-- Pulsante API Key con spia di stato condivisa via localStorage -->
         <button id="navbar-apikey-btn" type="button" onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-medium text-slate-200 transition">
           <span class="flex items-center gap-1" title="Stato Gemini / ElevenLabs">
@@ -158,18 +441,18 @@
         <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Le chiavi e le preferenze vengono salvate a livello di intero portale (<code>localStorage</code> e cookie con <code>path=/</code>) e saranno condivise automaticamente con tutte le materie in <code>courses/</code>.
+        Le chiavi e le preferenze vengono salvate a livello di intero portale (<code>localStorage</code> e cookie con <code>path=/</code>) e saranno condivise automaticamente con tutte le materie.
       </p>
 
       <!-- Sezione Gemini API Key -->
       <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
         <label for="gemini-apikey-input" class="text-xs font-semibold text-slate-200">Gemini API Key (Quiz AI &amp; Tutor)</label>
-        <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-surface border border-borderDark focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+        <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
         <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
           <span>Stato: <strong id="modal-key-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="removeGeminiApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
-            <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition">
+            <button type="button" onclick="saveGeminiApiKey()" class="btn-primary-contrast px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
               Salva
             </button>
           </div>
@@ -179,12 +462,12 @@
       <!-- Sezione ElevenLabs API Key -->
       <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
         <label for="elevenlabs-apikey-input" class="text-xs font-semibold text-slate-200">ElevenLabs API Key (Lettore Vocale AI)</label>
-        <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-surface border border-borderDark focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+        <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
         <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
           <span>Stato: <strong id="modal-eleven-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="removeElevenLabsApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
-            <button type="button" onclick="saveElevenLabsApiKey()" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white transition">
+            <button type="button" onclick="saveElevenLabsApiKey()" class="btn-primary-contrast px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
               Salva
             </button>
           </div>
@@ -211,7 +494,7 @@
         professor: 'Docente: Filippo Contesi • Tutor: Lucia Morra',
         description: 'Semiotica (Morris), significato e riferimento (Frege), grammatica mentale e innatismo (Chomsky), neuroscienze e afasie, pragmatica (Grice), pertinenza, metafore, Teoria della Mente, ironia e presupposizioni.',
         status: 'ready',
-        badge: '12 Lezioni + Quiz AI',
+        badge: '12 Lezioni + Quiz',
         href: 'courses/tdl.html',
         accent: 'violet'
       },
@@ -222,7 +505,7 @@
         professor: 'Docente: Pietro Salis • Scienze della Comunicazione',
         description: 'Appunti strutturati, schemi inferenziali, logica proposizionale e dei predicati, fallacie argomentative e simulazioni di quiz.',
         status: 'ready',
-        badge: 'Lezioni + Quiz AI',
+        badge: '6 Moduli + Quiz',
         href: 'courses/log.html',
         accent: 'emerald'
       },
@@ -244,7 +527,7 @@
         professor: 'Centro Linguistico d\'Ateneo • UniCa',
         description: 'Esercitazioni grammaticali, reading comprehension, listening, simulazioni d\'esame e ripasso per l\'idoneità linguistica CLA.',
         status: 'ready',
-        badge: 'Esercizi + Quiz AI',
+        badge: 'Spiegazioni + Quiz',
         href: 'courses/cla.html',
         accent: 'amber'
       }
@@ -316,16 +599,17 @@
     }
 
     // =========================================================================
-    // 2. GESTIONE API KEYS (CONDIVISE VIA LOCALSTORAGE CON LE ALTRE PAGINE)
-    // =========================================================================
     // 2. STORAGE CONDIVISO TRA PAGINE (LOCALSTORAGE + COOKIES CON PATH=/)
     // =========================================================================
     const PORTAL_STORAGE_KEYS = {
       gemini: 'unica_gemini_api_key',
       eleven: 'unica_elevenlabs_api_key',
       ttsVoice: 'unica_tts_voice',
-      ttsRate: 'unica_tts_rate'
+      ttsRate: 'unica_tts_rate',
+      theme: 'unica_portal_theme'
     };
+
+    const memoryFallbackStore = {};
 
     function setSharedCookie(name, value, days = 365) {
       try {
@@ -355,6 +639,7 @@
     }
 
     function setPortalData(key, value) {
+      memoryFallbackStore[key] = value;
       try { localStorage.setItem(key, value); } catch (e) {}
       setSharedCookie(key, value);
     }
@@ -363,7 +648,7 @@
       let val = '';
       try { val = localStorage.getItem(key) || ''; } catch (e) {}
       if (!val) {
-        val = getSharedCookie(key);
+        val = getSharedCookie(key) || memoryFallbackStore[key] || '';
         if (val) {
           try { localStorage.setItem(key, val); } catch (e) {}
         }
@@ -372,10 +657,115 @@
     }
 
     function removePortalData(key) {
+      delete memoryFallbackStore[key];
       try { localStorage.removeItem(key); } catch (e) {}
       removeSharedCookie(key);
     }
 
+    // =========================================================================
+    // 3. SELETTORE TEMI DESKTOP LINUX (8 TEMI CONDIVISI VIA UNICA_PORTAL_THEME)
+    // =========================================================================
+    const LINUX_THEMES = [
+      { id: 'obsidian', label: 'Obsidian', desc: 'Tema scuro predefinito', bg: '#0B0F17', accent: '#10B981', light: false },
+      { id: 'adwaita-dark', label: 'Adwaita Dark', desc: 'GNOME Desktop Dark', bg: '#1e1e1e', accent: '#3584e4', light: false },
+      { id: 'adwaita-light', label: 'Adwaita Light', desc: 'GNOME Desktop Light', bg: '#fafafa', accent: '#1c71d8', light: true },
+      { id: 'oled-black', label: 'OLED Pure Black', desc: 'Nero assoluto #000000', bg: '#000000', accent: '#00e676', light: false },
+      { id: 'nord', label: 'Nord', desc: 'Palette artica nordica', bg: '#2e3440', accent: '#88c0d0', light: false },
+      { id: 'dracula', label: 'Dracula', desc: 'Viola & verde fluo', bg: '#282a36', accent: '#bd93f9', light: false },
+      { id: 'gruvbox-dark', label: 'Gruvbox Dark', desc: 'Toni caldi retro', bg: '#282828', accent: '#fabd2f', light: false },
+      { id: 'solarized-dark', label: 'Solarized Dark', desc: 'Petrolio & ciano', bg: '#002b36', accent: '#2aa198', light: false }
+    ];
+
+    function getActiveThemeId() {
+      const saved = getPortalData(PORTAL_STORAGE_KEYS.theme);
+      return LINUX_THEMES.some((t) => t.id === saved) ? saved : 'obsidian';
+    }
+
+    function applyLinuxTheme(themeId, persist = true) {
+      const theme = LINUX_THEMES.find((t) => t.id === themeId) || LINUX_THEMES[0];
+      const root = document.documentElement;
+      root.setAttribute('data-theme', theme.id);
+      if (theme.light) {
+        root.classList.remove('dark');
+        root.style.colorScheme = 'light';
+      } else {
+        root.classList.add('dark');
+        root.style.colorScheme = 'dark';
+      }
+
+      if (persist) {
+        setPortalData(PORTAL_STORAGE_KEYS.theme, theme.id);
+      }
+
+      const swatch = document.getElementById('theme-active-swatch');
+      const label = document.getElementById('theme-active-label');
+      if (swatch) {
+        swatch.style.background = `linear-gradient(135deg, ${theme.bg} 50%, ${theme.accent} 50%)`;
+      }
+      if (label) {
+        label.textContent = theme.label;
+      }
+
+      renderThemeOptionsList(theme.id);
+    }
+
+    function renderThemeOptionsList(activeId) {
+      const list = document.getElementById('theme-options-list');
+      if (!list) return;
+
+      list.innerHTML = LINUX_THEMES.map((t) => {
+        const isActive = t.id === activeId;
+        return `
+          <button type="button" onclick="selectLinuxTheme('${t.id}')" class="w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 transition ${
+            isActive
+              ? 'theme-item-active bg-emerald-600/20 border border-emerald-500/40 font-semibold text-white'
+              : 'hover:bg-surfaceLight border border-transparent text-slate-200'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="h-4 w-4 rounded-full border border-white/25 shrink-0" style="background: linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%);"></span>
+              <div class="min-w-0">
+                <div class="text-xs leading-tight truncate">${t.label}</div>
+                <div class="text-[10px] text-slate-400 leading-tight truncate mt-0.5">${t.desc}</div>
+              </div>
+            </div>
+            ${isActive ? '<span class="text-xs text-emerald-400 font-bold shrink-0">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.toggleThemeMenu = function(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('theme-menu-dropdown');
+      const btn = document.getElementById('theme-menu-btn');
+      if (!dropdown) return;
+      const isHidden = dropdown.classList.contains('hidden');
+      dropdown.classList.toggle('hidden', !isHidden);
+      if (btn) btn.setAttribute('aria-expanded', String(isHidden));
+    };
+
+    window.closeThemeMenu = function() {
+      const dropdown = document.getElementById('theme-menu-dropdown');
+      const btn = document.getElementById('theme-menu-btn');
+      if (dropdown) dropdown.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    };
+
+    window.selectLinuxTheme = function(themeId) {
+      applyLinuxTheme(themeId, true);
+      closeThemeMenu();
+    };
+
+    document.addEventListener('click', (event) => {
+      const container = document.getElementById('theme-switcher-container');
+      if (container && !container.contains(event.target)) {
+        closeThemeMenu();
+      }
+    });
+
+    // =========================================================================
+    // 4. POPUP E GESTIONE API KEYS
+    // =========================================================================
     let popupTimeout = null;
     window.showApiKeyPopup = function(type, title, message) {
       const popup = document.getElementById('apikey-status-popup');
@@ -493,17 +883,20 @@
       const input = document.getElementById('elevenlabs-apikey-input');
       if (input) input.value = '';
       refreshApiKeyBadges();
-      showApiKeyPopup('info', 'Chiave rimossa', 'ElevenLabs API Key rimossa dal portale.');
+      showApiKeyPopup('info', 'Chiave rimossa', 'ElevenLabs API Key rimossa.');
     };
 
     // Sincronizzazione in tempo reale tra schede aperte sullo stesso dominio
     window.addEventListener('storage', (e) => {
       if (e.key === PORTAL_STORAGE_KEYS.gemini || e.key === PORTAL_STORAGE_KEYS.eleven) {
         refreshApiKeyBadges();
+      } else if (e.key === PORTAL_STORAGE_KEYS.theme && e.newValue) {
+        applyLinuxTheme(e.newValue, false);
       }
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+      applyLinuxTheme(getActiveThemeId(), false);
       renderSubjectsGrid();
       refreshApiKeyBadges();
     });

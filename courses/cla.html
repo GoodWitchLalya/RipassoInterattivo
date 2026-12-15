@@ -1,9 +1,37 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it" class="dark" data-theme="obsidian">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Allenamento Test CEFR</title>
+    <script>
+        (function () {
+            var validThemes = [
+                'obsidian',
+                'adwaita-dark',
+                'adwaita-light',
+                'oled-black',
+                'nord',
+                'dracula',
+                'gruvbox-dark',
+                'solarized-dark'
+            ];
+            var saved = 'obsidian';
+            try {
+                var raw = localStorage.getItem('unica_portal_theme');
+                if (raw && validThemes.indexOf(raw) !== -1) saved = raw;
+            } catch (e) {}
+            var htmlEl = document.documentElement;
+            htmlEl.setAttribute('data-theme', saved);
+            if (saved === 'adwaita-light') {
+                htmlEl.classList.remove('dark');
+                htmlEl.style.colorScheme = 'light';
+            } else {
+                htmlEl.classList.add('dark');
+                htmlEl.style.colorScheme = 'dark';
+            }
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,16 +44,420 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: 'var(--bg-main)',
+                        surface: 'var(--bg-surface)',
+                        surfaceLight: 'var(--bg-surface-light)',
+                        borderDark: 'var(--border-color)'
                     }
                 }
             }
         }
     </script>
     <style>
+        :root,
+        html[data-theme="obsidian"] {
+            --bg-main: #0B0F17;
+            --bg-main-rgb: 11, 15, 23;
+            --bg-surface: #111827;
+            --bg-surface-rgb: 17, 24, 39;
+            --bg-surface-light: #1E293B;
+            --border-color: #1F2937;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --accent: #10B981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.16);
+            --accent-border: rgba(16, 185, 129, 0.42);
+            --accent-text: #6EE7B7;
+            --card-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(16, 185, 129, 0.52), rgba(5, 150, 105, 0.72));
+            --tts-highlight-shadow: rgba(16, 185, 129, 0.35);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #0B0F17;
+            --svg-stroke: #334155;
+            --svg-box: #1E293B;
+            --svg-text: #F8FAFC;
+            --svg-subtext: #94A3B8;
+        }
+
+        html[data-theme="adwaita-dark"] {
+            --bg-main: #1e1e1e;
+            --bg-main-rgb: 30, 30, 30;
+            --bg-surface: #242424;
+            --bg-surface-rgb: 36, 36, 36;
+            --bg-surface-light: #303030;
+            --border-color: #3d3d3d;
+            --text-primary: #ffffff;
+            --text-secondary: #deddda;
+            --text-muted: #9a9996;
+            --accent: #3584e4;
+            --accent-hover: #1c71d8;
+            --accent-soft: rgba(53, 132, 228, 0.18);
+            --accent-border: rgba(53, 132, 228, 0.45);
+            --accent-text: #99c1f1;
+            --card-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(53, 132, 228, 0.55), rgba(28, 113, 216, 0.75));
+            --tts-highlight-shadow: rgba(53, 132, 228, 0.38);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #1e1e1e;
+            --svg-stroke: #4f4f4f;
+            --svg-box: #303030;
+            --svg-text: #ffffff;
+            --svg-subtext: #c0bfbc;
+        }
+
+        html[data-theme="adwaita-light"] {
+            --bg-main: #fafafa;
+            --bg-main-rgb: 250, 250, 250;
+            --bg-surface: #ffffff;
+            --bg-surface-rgb: 255, 255, 255;
+            --bg-surface-light: #ebebeb;
+            --border-color: #dcdcdc;
+            --text-primary: #1e2326;
+            --text-secondary: #2e3436;
+            --text-muted: #5e5c64;
+            --accent: #1c71d8;
+            --accent-hover: #1a5fb4;
+            --accent-soft: rgba(28, 113, 216, 0.12);
+            --accent-border: rgba(28, 113, 216, 0.36);
+            --accent-text: #1a5fb4;
+            --card-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.14);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(28, 113, 216, 0.28), rgba(26, 95, 180, 0.4));
+            --tts-highlight-shadow: rgba(28, 113, 216, 0.22);
+            --tts-highlight-text: #0f172a;
+            --svg-canvas: #fafafa;
+            --svg-stroke: #c0bfbc;
+            --svg-box: #ebebeb;
+            --svg-text: #1e2326;
+            --svg-subtext: #5e5c64;
+        }
+
+        html[data-theme="oled-black"] {
+            --bg-main: #000000;
+            --bg-main-rgb: 0, 0, 0;
+            --bg-surface: #0a0a0a;
+            --bg-surface-rgb: 10, 10, 10;
+            --bg-surface-light: #141414;
+            --border-color: #1f1f1f;
+            --text-primary: #ffffff;
+            --text-secondary: #e5e7eb;
+            --text-muted: #9ca3af;
+            --accent: #00e676;
+            --accent-hover: #00c853;
+            --accent-soft: rgba(0, 230, 118, 0.15);
+            --accent-border: rgba(0, 230, 118, 0.42);
+            --accent-text: #69f0ae;
+            --card-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.9);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(0, 230, 118, 0.48), rgba(0, 200, 83, 0.68));
+            --tts-highlight-shadow: rgba(0, 230, 118, 0.35);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #000000;
+            --svg-stroke: #262626;
+            --svg-box: #141414;
+            --svg-text: #ffffff;
+            --svg-subtext: #9ca3af;
+        }
+
+        html[data-theme="nord"] {
+            --bg-main: #2e3440;
+            --bg-main-rgb: 46, 52, 64;
+            --bg-surface: #3b4252;
+            --bg-surface-rgb: 59, 66, 82;
+            --bg-surface-light: #434c5e;
+            --border-color: #4c566a;
+            --text-primary: #eceff4;
+            --text-secondary: #e5e9f0;
+            --text-muted: #d8dee9;
+            --accent: #88c0d0;
+            --accent-hover: #81a1c1;
+            --accent-soft: rgba(136, 192, 208, 0.18);
+            --accent-border: rgba(136, 192, 208, 0.45);
+            --accent-text: #8fbcbb;
+            --card-shadow: 0 12px 28px -12px rgba(24, 28, 36, 0.65);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(136, 192, 208, 0.5), rgba(129, 161, 193, 0.7));
+            --tts-highlight-shadow: rgba(136, 192, 208, 0.35);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #2e3440;
+            --svg-stroke: #4c566a;
+            --svg-box: #434c5e;
+            --svg-text: #eceff4;
+            --svg-subtext: #d8dee9;
+        }
+
+        html[data-theme="dracula"] {
+            --bg-main: #282a36;
+            --bg-main-rgb: 40, 42, 54;
+            --bg-surface: #343746;
+            --bg-surface-rgb: 52, 55, 70;
+            --bg-surface-light: #44475a;
+            --border-color: #6272a4;
+            --text-primary: #f8f8f2;
+            --text-secondary: #e6e6df;
+            --text-muted: #bd93f9;
+            --accent: #bd93f9;
+            --accent-hover: #a875f5;
+            --accent-soft: rgba(189, 147, 249, 0.18);
+            --accent-border: rgba(189, 147, 249, 0.48);
+            --accent-text: #50fa7b;
+            --card-shadow: 0 12px 28px -12px rgba(20, 21, 28, 0.75);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(189, 147, 249, 0.55), rgba(80, 250, 123, 0.45));
+            --tts-highlight-shadow: rgba(189, 147, 249, 0.38);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #282a36;
+            --svg-stroke: #6272a4;
+            --svg-box: #44475a;
+            --svg-text: #f8f8f2;
+            --svg-subtext: #cbd5e1;
+        }
+
+        html[data-theme="gruvbox-dark"] {
+            --bg-main: #282828;
+            --bg-main-rgb: 40, 40, 40;
+            --bg-surface: #32302f;
+            --bg-surface-rgb: 50, 48, 47;
+            --bg-surface-light: #3c3836;
+            --border-color: #504945;
+            --text-primary: #fbf1c7;
+            --text-secondary: #ebdbb2;
+            --text-muted: #bdae93;
+            --accent: #fabd2f;
+            --accent-hover: #d79921;
+            --accent-soft: rgba(250, 189, 47, 0.16);
+            --accent-border: rgba(250, 189, 47, 0.45);
+            --accent-text: #b8bb26;
+            --card-shadow: 0 12px 28px -12px rgba(20, 18, 17, 0.75);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(250, 189, 47, 0.52), rgba(215, 153, 33, 0.72));
+            --tts-highlight-shadow: rgba(250, 189, 47, 0.35);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #282828;
+            --svg-stroke: #665c54;
+            --svg-box: #3c3836;
+            --svg-text: #fbf1c7;
+            --svg-subtext: #d5c4a1;
+        }
+
+        html[data-theme="solarized-dark"] {
+            --bg-main: #002b36;
+            --bg-main-rgb: 0, 43, 54;
+            --bg-surface: #073642;
+            --bg-surface-rgb: 7, 54, 66;
+            --bg-surface-light: #0d4654;
+            --border-color: #1c5866;
+            --text-primary: #fdf6e3;
+            --text-secondary: #eee8d5;
+            --text-muted: #93a1a1;
+            --accent: #2aa198;
+            --accent-hover: #21857d;
+            --accent-soft: rgba(42, 161, 152, 0.18);
+            --accent-border: rgba(42, 161, 152, 0.46);
+            --accent-text: #2aa198;
+            --card-shadow: 0 12px 28px -12px rgba(0, 24, 30, 0.78);
+            --tts-highlight-bg: linear-gradient(120deg, rgba(42, 161, 152, 0.55), rgba(38, 139, 210, 0.65));
+            --tts-highlight-shadow: rgba(42, 161, 152, 0.36);
+            --tts-highlight-text: #ffffff;
+            --svg-canvas: #002b36;
+            --svg-stroke: #266b7a;
+            --svg-box: #0d4654;
+            --svg-text: #fdf6e3;
+            --svg-subtext: #93a1a1;
+        }
+
+        body {
+            background-color: var(--bg-main) !important;
+            color: var(--text-secondary) !important;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Mapping superfici, bordi, testi e accenti alle variabili del tema attivo */
+        .bg-obsidian,
+        .bg-slate-950,
+        .bg-slate-950\/95,
+        .bg-slate-950\/90,
+        .bg-slate-950\/60,
+        .bg-slate-950\/50,
+        .bg-slate-950\/40 {
+            background-color: var(--bg-main) !important;
+        }
+
+        .bg-surface,
+        .bg-slate-900,
+        .bg-slate-900\/90,
+        .bg-slate-900\/70 {
+            background-color: var(--bg-surface) !important;
+        }
+
+        .bg-surfaceLight,
+        .bg-slate-800,
+        .bg-slate-800\/70,
+        .bg-slate-800\/60,
+        .hover\:bg-slate-800:hover,
+        .hover\:bg-slate-800\/70:hover,
+        .hover\:bg-surfaceLight:hover {
+            background-color: var(--bg-surface-light) !important;
+        }
+
+        .border-borderDark,
+        .border-slate-800,
+        .border-slate-800\/80,
+        .border-slate-800\/60,
+        .border-slate-800\/50,
+        .border-slate-700,
+        .border-amber-500\/20,
+        .border-amber-500\/15 {
+            border-color: var(--border-color) !important;
+        }
+
+        .lesson-card,
+        .tense-card {
+            background-color: var(--bg-surface) !important;
+            border-color: var(--border-color) !important;
+            box-shadow: var(--card-shadow);
+        }
+
+        .text-white,
+        .text-slate-100,
+        .text-amber-50 {
+            color: var(--text-primary) !important;
+        }
+
+        .text-slate-200,
+        .text-slate-300 {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-slate-400,
+        .text-slate-500,
+        .text-slate-600 {
+            color: var(--text-muted) !important;
+        }
+
+        .text-emerald-300,
+        .text-emerald-400,
+        .text-amber-300,
+        .text-amber-400 {
+            color: var(--accent-text) !important;
+        }
+
+        .bg-emerald-600,
+        .bg-amber-500 {
+            background-color: var(--accent) !important;
+        }
+
+        .hover\:bg-emerald-500:hover,
+        .hover\:bg-amber-400:hover {
+            background-color: var(--accent-hover) !important;
+        }
+
+        .bg-emerald-600\/20,
+        .bg-amber-500\/15,
+        .bg-amber-500\/20 {
+            background-color: var(--accent-soft) !important;
+        }
+
+        .border-emerald-500\/40,
+        .border-amber-500\/40,
+        .border-amber-500\/35,
+        .border-amber-500\/30,
+        .border-amber-500\/25 {
+            border-color: var(--accent-border) !important;
+        }
+
+        #hero-banner {
+            background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-main) 100%) !important;
+            border-bottom-color: var(--border-color) !important;
+        }
+
+        /* Adattamento contrasto specificamente su Adwaita Light */
+        html[data-theme="adwaita-light"] .text-slate-950 {
+            color: #ffffff !important;
+        }
+        html[data-theme="adwaita-light"] .bg-emerald-950\/30,
+        html[data-theme="adwaita-light"] .bg-emerald-950\/40,
+        html[data-theme="adwaita-light"] .bg-emerald-950\/50,
+        html[data-theme="adwaita-light"] .bg-emerald-950\/60 {
+            background-color: rgba(22, 163, 74, 0.1) !important;
+        }
+        html[data-theme="adwaita-light"] .bg-sky-950\/30 {
+            background-color: rgba(2, 132, 199, 0.1) !important;
+        }
+        html[data-theme="adwaita-light"] .bg-purple-950\/30 {
+            background-color: rgba(147, 51, 234, 0.1) !important;
+        }
+        html[data-theme="adwaita-light"] .bg-amber-950\/25,
+        html[data-theme="adwaita-light"] .bg-amber-950\/35,
+        html[data-theme="adwaita-light"] .bg-amber-950\/60 {
+            background-color: rgba(217, 119, 6, 0.12) !important;
+        }
+        html[data-theme="adwaita-light"] .bg-rose-950\/40,
+        html[data-theme="adwaita-light"] .bg-rose-950\/60 {
+            background-color: rgba(225, 29, 72, 0.1) !important;
+        }
+        html[data-theme="adwaita-light"] .text-emerald-200 {
+            color: #166534 !important;
+        }
+        html[data-theme="adwaita-light"] .text-sky-300,
+        html[data-theme="adwaita-light"] .text-sky-400 {
+            color: #0369a1 !important;
+        }
+        html[data-theme="adwaita-light"] .text-purple-300,
+        html[data-theme="adwaita-light"] .text-purple-400 {
+            color: #7e22ce !important;
+        }
+        html[data-theme="adwaita-light"] .text-amber-200 {
+            color: #92400e !important;
+        }
+        html[data-theme="adwaita-light"] .text-rose-200,
+        html[data-theme="adwaita-light"] .text-rose-300,
+        html[data-theme="adwaita-light"] .text-rose-400 {
+            color: #be123c !important;
+        }
+
+        /* Celle interattive tavole di verità */
+        .tdv-cell-input {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+        .tdv-cell-input:hover {
+            background-color: var(--bg-surface-light);
+            border-color: var(--accent-border);
+        }
+        .tdv-cell-ok {
+            background-color: var(--accent-soft) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent-text) !important;
+        }
+        .tdv-cell-err {
+            background-color: rgba(244, 63, 94, 0.16) !important;
+            border-color: #f43f5e !important;
+            color: #fb7185 !important;
+        }
+
+        /* Scrollbar custom */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Evidenziazione TTS sincronizzata con il tema */
         .tts-active-block {
-            border-color: rgba(245, 158, 11, 0.75) !important;
-            background-color: rgba(245, 158, 11, 0.1) !important;
-            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+            border-color: var(--accent) !important;
+            background-color: var(--accent-soft) !important;
+            box-shadow: 0 0 0 1px var(--accent-border);
             transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .tts-word-span {
@@ -33,12 +465,12 @@
             transition: background 0.08s ease, color 0.08s ease;
         }
         .tts-word-highlight {
-            background: linear-gradient(120deg, rgba(251, 191, 36, 0.65), rgba(217, 119, 6, 0.75));
-            color: #ffffff;
+            background: var(--tts-highlight-bg);
+            color: var(--tts-highlight-text);
             border-radius: 5px;
             padding: 1px 4px;
             margin: 0 -2px;
-            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 2px 10px var(--tts-highlight-shadow);
             transition: background 0.08s ease, color 0.08s ease;
         }
         body.tts-interactive-reading :is(#schema-view, #quiz-view:not(.hidden)) :is(h1, h2, h3, p, li, article, #q-text) {
@@ -46,7 +478,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-200 antialiased selection:bg-amber-400/30 selection:text-amber-200">
+<body class="bg-obsidian text-slate-200 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
     <!-- POPUP DI NOTIFICA STATO API KEY / AUDIO -->
     <div id="apikey-status-popup" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] hidden max-w-md w-[92vw] rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md transition-all">
@@ -60,35 +492,36 @@
         </div>
     </div>
 
-    <!-- TOP BAR DI PORTALE (Ritorno Index, TTS e API Keys condivise) -->
-    <div class="bg-slate-950/95 backdrop-blur-xl border-b border-amber-500/20">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <!-- TOP BAR DI PORTALE (Ritorno Index, TTS, Selettore Temi Linux e API Keys condivise) -->
+    <div class="bg-obsidian/95 backdrop-blur-xl border-b border-borderDark">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
             <!-- Navigazione verso l'Index del Portale -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <a href="../index.html" class="flex h-8 w-8 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-500 to-orange-500 items-center justify-center text-slate-950 font-mono font-extrabold text-xs shadow-lg shadow-amber-950/60 shrink-0 hover:brightness-110 transition" title="Home del Portale">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <a href="../index.html" class="flex h-8 w-8 rounded-xl bg-emerald-600 items-center justify-center text-slate-950 font-mono font-extrabold text-xs shadow-lg shrink-0 hover:brightness-110 transition" title="Home del Portale">
                     UNI
                 </a>
-                <a href="../index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/25 text-xs font-semibold text-amber-300 hover:text-amber-200 transition truncate">
+                <a href="../index.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-emerald-300 transition truncate">
                     <span>←</span>
-                    <span>Tutte le Materie</span>
+                    <span class="hidden sm:inline">Tutte le Materie</span>
+                    <span class="sm:hidden">Materie</span>
                 </a>
             </div>
 
-            <!-- Controlli TTS e Pulsante AI API Keys -->
-            <div class="flex items-center gap-2 shrink-0">
+            <!-- Controlli TTS, Selettore Temi Linux e Pulsante AI API Keys -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Barra TTS Desktop -->
-                <div id="tts-controls-bar" class="hidden sm:flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl px-2 py-1">
-                    <button id="tts-play-btn" type="button" onclick="togglePageAudio()" title="Ascolta o metti in pausa la lettura della pagina" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-800 text-xs font-medium text-slate-200 transition">
+                <div id="tts-controls-bar" class="hidden sm:flex items-center gap-1 bg-surface border border-borderDark rounded-xl px-2 py-1">
+                    <button id="tts-play-btn" type="button" onclick="togglePageAudio()" title="Ascolta o metti in pausa la lettura della pagina" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-surfaceLight text-xs font-medium text-slate-200 transition">
                         <span id="tts-play-icon">🔊</span>
                         <span id="tts-play-label">Ascolta</span>
                     </button>
-                    <button id="tts-stop-btn" type="button" onclick="stopPageAudio()" title="Ferma lettura" class="hidden px-1.5 py-1 rounded-lg hover:bg-slate-800 text-xs text-rose-300 transition">
+                    <button id="tts-stop-btn" type="button" onclick="stopPageAudio()" title="Ferma lettura" class="hidden px-1.5 py-1 rounded-lg hover:bg-surfaceLight text-xs text-rose-300 transition">
                         ⏹
                     </button>
-                    <select id="tts-voice-select" onchange="updateTtsVoice()" title="Scegli voce" class="max-w-[130px] bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] text-slate-300 outline-none truncate">
+                    <select id="tts-voice-select" onchange="updateTtsVoice()" title="Scegli voce" class="max-w-[130px] bg-obsidian border border-borderDark rounded-lg px-1.5 py-0.5 text-[11px] text-slate-300 outline-none truncate">
                         <option value="">Voce auto</option>
                     </select>
-                    <select id="tts-rate-select" onchange="updateTtsRate()" title="Velocità lettura" class="bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-300 outline-none">
+                    <select id="tts-rate-select" onchange="updateTtsRate()" title="Velocità lettura" class="bg-obsidian border border-borderDark rounded-lg px-1.5 py-0.5 text-[11px] font-mono text-slate-300 outline-none">
                         <option value="0.75">0.75x</option>
                         <option value="1" selected>1x</option>
                         <option value="1.25">1.25x</option>
@@ -98,20 +531,40 @@
                     </select>
                 </div>
 
+                <!-- Selettore Temi Desktop Linux (Desktop + Mobile) -->
+                <div id="theme-switcher-container" class="relative">
+                    <button id="theme-menu-btn" type="button" onclick="toggleThemeMenu(event)" aria-haspopup="true" aria-expanded="false" title="Cambia tema ambiente desktop Linux" class="px-2.5 sm:px-3 py-2 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-200 flex items-center gap-2 transition">
+                        <span id="theme-active-swatch" class="h-3 w-3 rounded-full border border-white/30 shrink-0" style="background: linear-gradient(135deg, #0B0F17 50%, #10B981 50%);"></span>
+                        <span id="theme-active-label" class="hidden xl:inline max-w-[115px] truncate">Obsidian</span>
+                        <svg class="w-3 h-3 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div id="theme-menu-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-surface border border-borderDark shadow-2xl p-2 z-[60] space-y-1">
+                        <div class="px-2.5 py-1.5 border-b border-borderDark flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">TEMA DESKTOP LINUX</span>
+                            <span class="text-[10px] font-mono text-emerald-400">DE / TTY</span>
+                        </div>
+                        <div id="theme-options-list" class="max-h-80 overflow-y-auto space-y-1 pt-0.5"></div>
+                    </div>
+                </div>
+
                 <!-- Pulsante AI API Keys con doppia spia condivisa -->
-                <button id="navbar-apikey-btn" type="button" onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 transition">
+                <button id="navbar-apikey-btn" type="button" onclick="openApiKeyModal()" class="flex items-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-surface hover:bg-surfaceLight border border-borderDark text-xs font-medium text-slate-200 transition">
                     <span class="flex items-center gap-1" title="Stato Gemini / ElevenLabs">
                         <span id="navbar-gemini-dot" title="Gemini API" class="h-2 w-2 rounded-full bg-slate-500"></span>
                         <span id="navbar-eleven-dot" title="ElevenLabs API" class="h-2 w-2 rounded-full bg-slate-500"></span>
                     </span>
-                    <span id="navbar-apikey-label">AI API Keys</span>
+                    <span id="navbar-apikey-label" class="hidden sm:inline">AI API Keys</span>
+                    <span class="sm:hidden">Keys</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Header / Hero con Navigazione Rapida -->
-    <header class="bg-gradient-to-br from-slate-900 via-amber-950/45 to-slate-950 text-white border-b border-amber-500/20">
+    <header id="hero-banner" class="bg-gradient-to-br from-slate-900 via-amber-950/45 to-slate-950 text-white border-b border-borderDark">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div>
@@ -130,13 +583,13 @@
 
                 <!-- Switch Vista Principale -->
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <button type="button" id="btn-view-schema" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-lg shadow-amber-950/60 flex items-center gap-2">
+                    <button type="button" id="btn-view-schema" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-lg flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
                         <span>Riepilogo Tempi</span>
                     </button>
-                    <button type="button" id="btn-view-quiz" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <button type="button" id="btn-view-quiz" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-surface text-slate-200 border border-borderDark hover:bg-surfaceLight flex items-center gap-2">
                         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                         </svg>
@@ -147,21 +600,21 @@
             </div>
 
             <!-- Barra Audio Compatta per Mobile -->
-            <div id="tts-mobile-bar" class="sm:hidden mt-5 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/20 rounded-2xl px-3.5 py-2.5">
+            <div id="tts-mobile-bar" class="sm:hidden mt-5 flex flex-wrap items-center justify-between gap-2 bg-surface border border-borderDark rounded-2xl px-3.5 py-2.5">
                 <div class="flex items-center gap-2">
                     <button id="tts-mobile-play-btn" type="button" onclick="togglePageAudio()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-200">
                         <span id="tts-mobile-icon">🔊</span>
                         <span id="tts-mobile-label">Ascolta pagina</span>
                     </button>
-                    <button id="tts-mobile-stop-btn" type="button" onclick="stopPageAudio()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-rose-300">
+                    <button id="tts-mobile-stop-btn" type="button" onclick="stopPageAudio()" class="hidden px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderDark text-xs font-semibold text-rose-300">
                         Stop
                     </button>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <select id="tts-mobile-voice-select" onchange="updateTtsVoice(true)" title="Scegli voce" class="max-w-[115px] bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-xs text-slate-300 outline-none truncate">
+                    <select id="tts-mobile-voice-select" onchange="updateTtsVoice(true)" title="Scegli voce" class="max-w-[115px] bg-obsidian border border-borderDark rounded-xl px-2 py-1 text-xs text-slate-300 outline-none truncate">
                         <option value="">Voce auto</option>
                     </select>
-                    <select id="tts-mobile-rate-select" onchange="updateTtsRate(true)" title="Velocità lettura" class="bg-slate-950 border border-slate-800 rounded-xl px-2 py-1 text-xs font-mono text-slate-300 outline-none">
+                    <select id="tts-mobile-rate-select" onchange="updateTtsRate(true)" title="Velocità lettura" class="bg-obsidian border border-borderDark rounded-xl px-2 py-1 text-xs font-mono text-slate-300 outline-none">
                         <option value="0.75">0.75x</option>
                         <option value="1" selected>1x</option>
                         <option value="1.25">1.25x</option>
@@ -179,19 +632,19 @@
     <!-- ===================================================================== -->
     <div id="schema-view">
         <!-- Barra Filtri e Ricerca Sticky -->
-        <nav class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/15 shadow-lg shadow-black/20">
+        <nav class="sticky top-0 z-20 bg-obsidian/90 backdrop-blur-md border-b border-borderDark shadow-lg shadow-black/20">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div class="flex flex-wrap gap-2" id="filter-buttons">
-                    <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-sm shadow-amber-950">
+                    <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-sm">
                         Tutti (12)
                     </button>
-                    <button type="button" data-filter="present" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                    <button type="button" data-filter="present" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-surface text-slate-300 border border-borderDark hover:bg-surfaceLight">
                         Presente
                     </button>
-                    <button type="button" data-filter="past" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                    <button type="button" data-filter="past" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-surface text-slate-300 border border-borderDark hover:bg-surfaceLight">
                         Passato
                     </button>
-                    <button type="button" data-filter="future" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white">
+                    <button type="button" data-filter="future" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-surface text-slate-300 border border-borderDark hover:bg-surfaceLight">
                         Futuro
                     </button>
                     <button type="button" data-filter="traps" class="filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-950/60 text-amber-300 border border-amber-700/60 hover:bg-amber-900/60">
@@ -204,7 +657,7 @@
                         type="text" 
                         id="search-input" 
                         placeholder="Cerca parola chiave (es. since, by)..." 
-                        class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-slate-900"
+                        class="w-full pl-9 pr-4 py-2 rounded-xl border border-borderDark text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-surface"
                     >
                     <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -218,7 +671,7 @@
 
             <!-- SEZIONE 1: PRESENTE -->
             <section class="tense-section space-y-5" data-category="present">
-                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3 border-b border-borderDark pb-3">
                     <span class="w-3 h-8 rounded-full bg-emerald-500"></span>
                     <div>
                         <h2 class="text-2xl font-bold text-slate-100">1. Tempi del Presente</h2>
@@ -227,20 +680,20 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Present Simple</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 Sogg. + forma base <span class="text-emerald-400 font-semibold">(-s alla 3ª sing.)</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Si usa per <strong class="text-white">abitudini</strong>, routine quotidiane, fatti sempre veri e <strong class="text-white">orari fissi</strong> (treni, aerei, lezioni).
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">always</span>
@@ -254,20 +707,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Present Continuous</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 am / is / are + <span class="text-emerald-400 font-semibold">verbo -ing</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Si usa per azioni in corso <strong class="text-white">proprio adesso</strong>, situazioni temporanee e <strong class="text-white">piani futuri già organizzati</strong>.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">now</span>
@@ -281,20 +734,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Present Perfect Simple</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 have / has + <span class="text-emerald-400 font-semibold">participio passato</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azioni passate in un <strong class="text-white">tempo non specificato</strong>, esperienze di vita, azioni appena concluse con focus sul <strong class="text-white">risultato</strong>.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">ever / never</span>
@@ -308,20 +761,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Present Perfect Continuous</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">Presente</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 have / has been + <span class="text-emerald-400 font-semibold">verbo -ing</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azioni iniziate nel passato che continuano nel presente (focus sulla <strong class="text-white">durata</strong>) o appena finite con <strong class="text-white">prove visibili ora</strong>.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">for / since</span>
@@ -339,7 +792,7 @@
 
             <!-- SEZIONE 2: PASSATO -->
             <section class="tense-section space-y-5" data-category="past">
-                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3 border-b border-borderDark pb-3">
                     <span class="w-3 h-8 rounded-full bg-sky-500"></span>
                     <div>
                         <h2 class="text-2xl font-bold text-slate-100">2. Tempi del Passato</h2>
@@ -348,20 +801,20 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Past Simple</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 Sogg. + <span class="text-sky-400 font-semibold">-ed (o 2ª colonna)</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azioni iniziate e <strong class="text-white">completamente concluse</strong> in un momento preciso del passato.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">yesterday</span>
@@ -375,20 +828,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Past Continuous</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 was / were + <span class="text-sky-400 font-semibold">verbo -ing</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azione in corso in un momento preciso del passato, spesso <strong class="text-white">interrotta</strong> da un'azione breve al <em>Past Simple</em>.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">while</span>
@@ -401,20 +854,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Past Perfect Simple</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 had + <span class="text-sky-400 font-semibold">participio passato</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Il <strong class="text-white">"passato del passato"</strong>: un'azione avvenuta prima di un altro evento già nel passato.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by the time</span>
@@ -427,20 +880,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Past Perfect Continuous</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold">Passato</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 had been + <span class="text-sky-400 font-semibold">verbo -ing</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azione durata per un certo periodo <strong class="text-white">prima</strong> di un momento o di un evento passato.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">for / since</span>
@@ -457,7 +910,7 @@
 
             <!-- SEZIONE 3: FUTURO -->
             <section class="tense-section space-y-5" data-category="future">
-                <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3 border-b border-borderDark pb-3">
                     <span class="w-3 h-8 rounded-full bg-purple-500"></span>
                     <div>
                         <h2 class="text-2xl font-bold text-slate-100">3. Tempi del Futuro</h2>
@@ -466,20 +919,20 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Future with <em>will</em></h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 will + <span class="text-purple-400 font-semibold">forma base</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 <strong class="text-white">Decisioni prese sul momento</strong>, promesse, offerte di aiuto e previsioni basate su opinioni personali.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">I think</span>
@@ -493,20 +946,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Be going to</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 am / is / are going to + <span class="text-purple-400 font-semibold">base</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 <strong class="text-white">Intenzioni già decise</strong> prima di parlare e previsioni basate su <strong class="text-white">prove evidenti</strong> nel presente.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">next week</span>
@@ -519,20 +972,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Future Continuous</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 will be + <span class="text-purple-400 font-semibold">verbo -ing</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azione che sarà <strong class="text-white">in corso di svolgimento</strong> in un momento preciso del futuro.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">at this time tomorrow</span>
@@ -544,20 +997,20 @@
                         </div>
                     </article>
 
-                    <article class="tense-card bg-slate-900/90 rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+                    <article class="tense-card lesson-card bg-surface rounded-2xl p-6 border border-borderDark transition-colors flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2 mb-3">
                                 <h3 class="text-lg font-bold text-slate-100">Future Perfect</h3>
                                 <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">Futuro</span>
                             </div>
-                            <div class="mb-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 font-mono text-xs sm:text-sm">
+                            <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-slate-300 font-mono text-xs sm:text-sm">
                                 will have + <span class="text-purple-400 font-semibold">participio passato</span>
                             </div>
                             <p class="text-sm text-slate-300 leading-relaxed mb-4">
                                 Azione che sarà <strong class="text-white">già completata</strong> entro una certa scadenza futura.
                             </p>
                         </div>
-                        <div class="space-y-3 pt-3 border-t border-slate-800/80">
+                        <div class="space-y-3 pt-3 border-t border-borderDark">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-xs font-semibold text-slate-500 uppercase mr-1 self-center">Parole chiave:</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs">by tomorrow</span>
@@ -586,36 +1039,36 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                        <div class="bg-surface rounded-2xl p-5 border border-borderDark shadow-sm">
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">1. Tempo finito vs non finito</span>
                             <p class="text-sm text-slate-300 leading-relaxed mb-3">
                                 Se nella frase compare un momento passato chiuso (<em>yesterday, ago, last...</em>), usa <strong class="text-white">sempre il Past Simple</strong>, mai il <em>Present Perfect</em>.
                             </p>
-                            <div class="text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+                            <div class="text-xs bg-obsidian p-2.5 rounded-xl border border-borderDark text-slate-300 space-y-1">
                                 <div>✅ I <strong class="text-emerald-400">saw</strong> him yesterday.</div>
                                 <div>❌ I <del class="text-rose-400">have seen</del> him yesterday.</div>
                             </div>
                         </div>
 
-                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                        <div class="bg-surface rounded-2xl p-5 border border-borderDark shadow-sm">
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">2. Durata: Ora vs Passato</span>
                             <p class="text-sm text-slate-300 leading-relaxed mb-3">
                                 Controlla se l'azione continua fino ad <strong class="text-white">adesso</strong> oppure fino a un <strong class="text-white">momento passato</strong>:
                             </p>
-                            <div class="text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-300 space-y-1.5">
+                            <div class="text-xs bg-obsidian p-2.5 rounded-xl border border-borderDark text-slate-300 space-y-1.5">
                                 <div><strong class="text-emerald-400">Fino ad ora:</strong> I <strong>have been waiting</strong> for an hour.</div>
                                 <div><strong class="text-sky-400">Prima di un evento passato:</strong> I <strong>had been waiting</strong> when she arrived.</div>
                             </div>
                         </div>
 
-                        <div class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-sm">
+                        <div class="bg-surface rounded-2xl p-5 border border-borderDark shadow-sm">
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">3. Formule Fisse B2</span>
                             <ul class="text-xs text-slate-300 space-y-2.5 leading-relaxed">
-                                <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                <li class="p-2.5 rounded-xl bg-obsidian border border-borderDark">
                                     <strong class="text-white">It's the first time</strong> + <em>Present Perfect</em><br>
                                     <span class="text-slate-400 italic">"...I <strong class="text-emerald-400 not-italic">have taken</strong> this exam."</span>
                                 </li>
-                                <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                                <li class="p-2.5 rounded-xl bg-obsidian border border-borderDark">
                                     <strong class="text-white">By the time</strong> + <em>Present Simple</em> &rarr; <strong class="text-purple-400">Future Perfect</strong><br>
                                     <strong class="text-white">By the time</strong> + <em>Past Simple</em> &rarr; <strong class="text-sky-400">Past Perfect</strong>
                                 </li>
@@ -626,7 +1079,7 @@
             </section>
 
             <!-- Messaggio Nessun Risultato -->
-            <div id="no-results" class="hidden text-center py-12 bg-slate-900 rounded-2xl border border-slate-800">
+            <div id="no-results" class="hidden text-center py-12 bg-surface rounded-2xl border border-borderDark">
                 <p class="text-slate-400 text-base">Nessun tempo verbale trovato per questa ricerca.</p>
                 <button type="button" id="reset-filters" class="mt-3 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold hover:bg-amber-400 transition">
                     Mostra tutti i tempi
@@ -640,17 +1093,17 @@
     <!-- ===================================================================== -->
     <div id="quiz-view" class="hidden">
         <!-- Barra Controlli Quiz Sticky -->
-        <div class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/15 shadow-lg shadow-black/20">
+        <div class="sticky top-0 z-20 bg-obsidian/90 backdrop-blur-md border-b border-borderDark shadow-lg shadow-black/20">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
                 <!-- Statistiche Punteggio e Timer -->
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-surface border border-borderDark flex items-center gap-2">
                         <span class="text-xs text-slate-400 font-medium">Punteggio:</span>
                         <span id="stat-correct" class="text-sm font-bold text-emerald-400">0</span>
                         <span class="text-xs text-slate-600">/</span>
                         <span id="stat-total" class="text-sm font-bold text-slate-200">0</span>
                     </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
+                    <div class="px-3 py-1.5 rounded-xl bg-surface border border-borderDark flex items-center gap-2">
                         <span class="text-xs text-slate-400 font-medium">Errori:</span>
                         <span id="stat-errors" class="text-sm font-bold text-rose-400">0</span>
                     </div>
@@ -671,7 +1124,7 @@
                         <span>Allena Errori</span>
                     </button>
 
-                    <button type="button" id="btn-toggle-settings" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white transition-all flex items-center gap-1.5">
+                    <button type="button" id="btn-toggle-settings" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-surface text-slate-200 border border-borderDark hover:bg-surfaceLight transition-all flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
                         </svg>
@@ -714,8 +1167,8 @@
         <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
             <!-- Pannello Personalizzazione Test -->
-            <section id="quiz-settings-panel" class="hidden bg-slate-900 rounded-3xl p-6 sm:p-8 border border-amber-500/35 shadow-xl space-y-6">
-                <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+            <section id="quiz-settings-panel" class="hidden bg-surface rounded-3xl p-6 sm:p-8 border border-borderDark shadow-xl space-y-6">
+                <div class="flex items-start justify-between gap-3 border-b border-borderDark pb-4">
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">Generatore Dinamico AI</span>
                         <h2 class="text-xl font-bold text-slate-100">Configura la tua Simulazione</h2>
@@ -727,7 +1180,7 @@
                 </div>
 
                 <!-- Avviso stato Gemini API Key nel pannello -->
-                <div id="settings-apikey-banner" class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div id="settings-apikey-banner" class="p-3.5 rounded-2xl bg-obsidian border border-borderDark flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span id="settings-apikey-text" class="text-slate-300">Stato Gemini API Key: verifica in corso...</span>
                     <button type="button" onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 font-semibold transition">
                         Gestisci API Keys
@@ -737,7 +1190,7 @@
                 <!-- Opzione Speciale: Ripasso Mirato solo sulle difficoltà -->
                 <div class="p-4 rounded-2xl bg-amber-950/25 border border-amber-500/40 space-y-2.5">
                     <label class="flex items-start sm:items-center gap-3 cursor-pointer">
-                        <input type="checkbox" id="cfg-focus-mistakes" class="mt-1 sm:mt-0 w-4 h-4 rounded text-amber-500 bg-slate-900 border-amber-600 focus:ring-amber-500">
+                        <input type="checkbox" id="cfg-focus-mistakes" class="mt-1 sm:mt-0 w-4 h-4 rounded text-amber-500 bg-surface border-amber-600 focus:ring-amber-500">
                         <div>
                             <span class="text-sm font-bold text-amber-300 block">🎯 Modalità Ripasso Mirato (Solo argomenti in cui ho difficoltà)</span>
                             <span id="focus-mistakes-desc" class="text-xs text-slate-300">
@@ -752,7 +1205,7 @@
                     <!-- Numero Domande -->
                     <div class="space-y-2">
                         <label for="cfg-num-questions" class="block text-xs font-bold uppercase text-slate-400">Numero Domande</label>
-                        <select id="cfg-num-questions" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="cfg-num-questions" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-slate-100 text-sm focus:outline-none focus:border-emerald-500">
                             <option value="5">5 domande (Veloce)</option>
                             <option value="10" selected>10 domande (Standard)</option>
                             <option value="15">15 domande (Completo)</option>
@@ -763,7 +1216,7 @@
                     <!-- Livello Difficoltà -->
                     <div class="space-y-2">
                         <label for="cfg-difficulty" class="block text-xs font-bold uppercase text-slate-400">Difficoltà</label>
-                        <select id="cfg-difficulty" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="cfg-difficulty" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-slate-100 text-sm focus:outline-none focus:border-emerald-500">
                             <option value="A2">A2 (Elementare / Basi)</option>
                             <option value="B1">B1 (Intermedio)</option>
                             <option value="B1-B2">Misto B1 → B2 (Progressivo CLA)</option>
@@ -776,7 +1229,7 @@
                     <!-- Timer Esame -->
                     <div class="space-y-2">
                         <label for="cfg-timer" class="block text-xs font-bold uppercase text-slate-400">Modalità Tempo</label>
-                        <select id="cfg-timer" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+                        <select id="cfg-timer" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderDark text-slate-100 text-sm focus:outline-none focus:border-emerald-500">
                             <option value="0" selected>Nessun timer (Allenamento)</option>
                             <option value="5">5 minuti (Sprint)</option>
                             <option value="10">10 minuti (Simulazione CLA)</option>
@@ -792,110 +1245,110 @@
                             <label class="block text-xs font-bold uppercase text-slate-400">Argomenti da includere</label>
                             <span id="level-lock-hint" class="text-xs text-slate-400">Gli argomenti più avanzati si sbloccano automaticamente salendo di livello (fino al C2).</span>
                         </div>
-                        <button type="button" id="btn-select-all-topics" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">Deseleziona tutti</button>
+                        <button type="button" id="btn-select-all-topics" class="text-xs text-emerald-400 hover:opacity-80 font-semibold">Deseleziona tutti</button>
                     </div>
                     <div id="cfg-topics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Present & Past Tenses (Simple, Continuous, Perfect)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Present & Past Tenses (Simple, Continuous, Perfect)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Tempi Presenti e Passati</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Future Forms (will, going to, Future Continuous, Future Perfect)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Future Forms (will, going to, Future Continuous, Future Perfect)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Forme del Futuro</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Conditionals (Zero, First, Second, Third, Mixed)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Conditionals (Zero, First, Second, Third, Mixed)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Conditionals & Mixed</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Gerunds vs Infinitives (suggest, deny, recommend, remember, used to)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Verbi + -ing / to</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Comparatives, Superlatives & Quantifiers (much, many, little, few, enough, too)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Comparativi & Quantificatori</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="A2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Articles (a/an, the, zero), Uncountable Nouns & Collocations (make vs do, opportunity vs possibility)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Articoli, Lessico & Collocations</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-400 shrink-0">A2+</span>
                         </label>
-                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Reported Speech & Backshift" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Reported Speech & Backshift" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Reported Speech</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
                         </label>
-                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Passive Voice (all tenses) & Causatives (have/get something done)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Passive Voice (all tenses) & Causatives (have/get something done)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Passivi & Causativi</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
                         </label>
-                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Relative Clauses (Defining, Non-defining, who, which, whose, where, that)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Relative Clauses (Defining, Non-defining, who, which, whose, where, that)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Frasi Relative</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
                         </label>
-                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Linkers & Connectors (despite, in spite of, although, unless, as long as, so/such)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Connettori (Despite / Although)</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
                         </label>
-                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Phrasal Verbs & Dependent Prepositions (look forward to, depend on, interested in, accuse of)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Phrasal Verbs & Preposizioni</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-sky-950 text-[10px] font-bold text-sky-400 shrink-0">B1+</span>
                         </label>
-                        <label data-min-level="B1-B2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="B1-B2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Past Modals (must have, can't have, needn't have, shouldn't have) & Would rather" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Modali Passati & I'd rather</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-indigo-950 text-[10px] font-bold text-indigo-400 shrink-0">B2+</span>
                         </label>
-                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Inversion & Cleft Sentences (No sooner, Not only, Little did, Scarcely, What... was)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Inversioni & Cleft Sentences</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-purple-950 text-[10px] font-bold text-purple-300 shrink-0">C1+</span>
                         </label>
-                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="C1" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="Subjunctive, Unreal Past & Participle Clauses (essential that he submit, Having finished...)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Subjunctive & Participle Clauses</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-purple-950 text-[10px] font-bold text-purple-300 shrink-0">C1+</span>
                         </label>
-                        <label data-min-level="C2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+                        <label data-min-level="C2" class="topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all">
                             <span class="flex items-center gap-2.5">
-                                <input type="checkbox" value="C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)" checked class="topic-cb rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+                                <input type="checkbox" value="C2 Mastery: Nuanced Modals, Idioms & Academic Register (due to, albeit, might as well, by no means)" checked class="topic-cb rounded text-emerald-600 bg-surface border-borderDark focus:ring-emerald-500">
                                 <span class="text-xs sm:text-sm text-slate-200 font-medium">Registro C2, Idioms & Sfumature</span>
                             </span>
                             <span class="level-tag px-1.5 py-0.5 rounded bg-amber-950 text-[10px] font-bold text-amber-300 shrink-0">C2</span>
@@ -906,7 +1359,7 @@
                 <!-- Pulsante Genera Nuove Domande -->
                 <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <span id="cfg-warning" class="text-xs text-rose-400 hidden">Seleziona almeno un argomento (o commetti prima qualche errore per usare il ripasso mirato).</span>
-                    <button type="button" id="btn-generate-quiz" class="w-full sm:w-auto sm:ml-auto px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-950/60 transition-all flex items-center justify-center gap-2">
+                    <button type="button" id="btn-generate-quiz" class="w-full sm:w-auto sm:ml-auto px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                         </svg>
@@ -922,7 +1375,7 @@
             </div>
 
             <!-- Stato Caricamento Generazione AI -->
-            <div id="quiz-loading" class="hidden bg-slate-900 rounded-3xl p-10 border border-slate-800 text-center space-y-4">
+            <div id="quiz-loading" class="hidden bg-surface rounded-3xl p-10 border border-borderDark text-center space-y-4">
                 <div class="w-10 h-10 border-4 border-amber-500/30 border-t-amber-400 rounded-full animate-spin mx-auto"></div>
                 <div>
                     <h3 id="loading-title" class="text-lg font-bold text-slate-100">Creazione domande inedite in corso...</h3>
@@ -931,13 +1384,13 @@
             </div>
 
             <!-- Card Domanda Corrente -->
-            <div id="quiz-card-container" class="bg-slate-900 rounded-3xl p-6 sm:p-8 border border-amber-500/20 shadow-xl">
+            <div id="quiz-card-container" class="bg-surface rounded-3xl p-6 sm:p-8 border border-borderDark shadow-xl">
                 <div class="flex items-center justify-between gap-2 mb-5">
                     <span id="q-topic-badge" class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">
                         Argomento B2
                     </span>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="readCurrentQuestionAloud()" title="Ascolta la frase in inglese" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-amber-300 transition flex items-center gap-1">
+                        <button type="button" onclick="readCurrentQuestionAloud()" title="Ascolta la frase in inglese" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-amber-300 transition flex items-center gap-1">
                             <span>🔊</span>
                             <span class="hidden sm:inline">Ascolta frase</span>
                         </button>
@@ -965,7 +1418,7 @@
                         <button type="button" id="btn-end-focus-mistakes" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-md flex items-center gap-2">
                             <span>🎯 Ripassa Solo gli Errori Fatti</span>
                         </button>
-                        <button type="button" id="btn-generate-more-end" class="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-sm font-bold transition shadow-md flex items-center gap-2">
+                        <button type="button" id="btn-generate-more-end" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-md flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                             </svg>
@@ -975,8 +1428,8 @@
                 </div>
 
                 <!-- Footer Navigazione Domanda -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
-                    <button type="button" id="btn-hint-schema" class="text-xs sm:text-sm text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-borderDark">
+                    <button type="button" id="btn-hint-schema" class="text-xs sm:text-sm text-amber-400 hover:opacity-80 font-semibold underline underline-offset-4">
                         Hai un dubbio? Consulta lo schema dei tempi &rarr;
                     </button>
                     <button type="button" id="btn-next-question" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition shadow-md">
@@ -986,7 +1439,7 @@
             </div>
 
             <!-- Sezione Riepilogo Errori Commessi -->
-            <section class="bg-slate-900/70 rounded-3xl p-6 sm:p-8 border border-slate-800">
+            <section class="bg-surface rounded-3xl p-6 sm:p-8 border border-borderDark">
                 <div class="flex items-center justify-between gap-3 mb-5">
                     <div>
                         <h3 class="text-lg font-bold text-slate-100">Registro Errori della Sessione</h3>
@@ -998,7 +1451,7 @@
                 </div>
 
                 <div id="mistakes-list" class="space-y-3">
-                    <div class="text-center py-8 text-sm text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800/80">
+                    <div class="text-center py-8 text-sm text-slate-500 bg-obsidian rounded-2xl border border-borderDark">
                         Nessun errore registrato finora. Ottimo inizio!
                     </div>
                 </div>
@@ -1006,11 +1459,11 @@
         </main>
     </div>
 
-    <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 border-t border-amber-500/15 mt-8 space-y-2">
-        <p class="font-semibold text-amber-200/80">Allenamento Test CEFR — Livelli A2 – C2</p>
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 border-t border-borderDark mt-8 space-y-2">
+        <p class="font-semibold text-amber-200">Allenamento Test CEFR — Livelli A2 – C2</p>
         <p>Schema dei tempi verbali & Simulazione adattiva per il test CLA</p>
         <div class="pt-1">
-            <a href="../index.html" class="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-semibold transition">
+            <a href="../index.html" class="inline-flex items-center gap-1.5 text-amber-400 hover:opacity-80 font-semibold transition">
                 <span>← Torna all'Indice del Portale</span>
             </a>
         </div>
@@ -1020,7 +1473,7 @@
     <!-- MODALE CONFIGURAZIONE GEMINI & ELEVENLABS API KEY (CONDIVISA PORTALE) -->
     <!-- ===================================================================== -->
     <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="w-full max-w-md bg-surface border border-borderDark rounded-2xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-white">Configura API Key (Gemini &amp; ElevenLabs)</h2>
                 <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
@@ -1029,28 +1482,28 @@
                 Le chiavi vengono salvate nel browser e condivise su tutto il portale. Gemini genera domande inedite su misura nel quiz CLA; ElevenLabs attiva le voci naturali AI per l'ascolto.
             </p>
 
-            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
                 <label for="gemini-apikey-input" class="text-xs font-semibold text-slate-200">Gemini API Key (Generazione Domande AI)</label>
-                <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+                <input id="gemini-apikey-input" type="password" placeholder="AIzaSy..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
                 <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
                     <span>Stato: <strong id="modal-key-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="removeGeminiApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
-                        <button id="save-gemini-btn" type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                        <button id="save-gemini-btn" type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
                             Salva e verifica
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="p-3.5 rounded-xl bg-obsidian border border-borderDark space-y-2.5">
                 <label for="elevenlabs-apikey-input" class="text-xs font-semibold text-slate-200">ElevenLabs API Key (Lettore Vocale AI)</label>
-                <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+                <input id="elevenlabs-apikey-input" type="password" placeholder="sk_..." class="w-full bg-surface border border-borderDark focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none" />
                 <div class="flex items-center justify-between gap-2 text-[11px] pt-0.5">
                     <span>Stato: <strong id="modal-eleven-status-text" class="text-slate-400">Nessuna chiave salvata</strong></span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="removeElevenLabsApiKey()" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1">Rimuovi</button>
-                        <button id="save-eleven-btn" type="button" onclick="saveElevenLabsApiKey()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                        <button id="save-eleven-btn" type="button" onclick="saveElevenLabsApiKey()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
                             Salva e verifica
                         </button>
                     </div>
@@ -1058,24 +1511,137 @@
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 transition">
+                <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-surfaceLight border border-borderDark text-xs font-semibold text-slate-300 transition">
                     Chiudi
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Logica Interattiva Completa (Persistenza Portale, TTS, Generazione AI & Ripasso Mirato) -->
+    <!-- Logica Interattiva Completa (Persistenza Portale, Temi Linux, TTS, Generazione AI & Ripasso Mirato) -->
     <script>
         // =========================================================================
-        // 0. PERSISTENZA CONDIVISA PORTALE (LOCALSTORAGE + COOKIE PATH=/; SAMESITE=LAX)
+        // 0. PERSISTENZA CONDIVISA PORTALE & SELETTORE TEMI AMBIENTI DESKTOP LINUX
         // =========================================================================
         const PORTAL_KEYS = {
             geminiApiKey: 'unica_gemini_api_key',
             elevenApiKey: 'unica_elevenlabs_api_key',
             ttsVoice: 'unica_tts_voice',
-            ttsRate: 'unica_tts_rate'
+            ttsRate: 'unica_tts_rate',
+            portalTheme: 'unica_portal_theme'
         };
+
+        const LINUX_THEMES = [
+            { id: 'obsidian', name: 'Obsidian', desc: 'Tema scuro predefinito', bg: '#0B0F17', accent: '#10B981', isLight: false },
+            { id: 'adwaita-dark', name: 'Adwaita Dark', desc: 'GNOME Desktop Dark', bg: '#1e1e1e', accent: '#3584e4', isLight: false },
+            { id: 'adwaita-light', name: 'Adwaita Light', desc: 'GNOME Desktop Light', bg: '#fafafa', accent: '#1c71d8', isLight: true },
+            { id: 'oled-black', name: 'OLED Pure Black', desc: 'Nero assoluto #000000', bg: '#000000', accent: '#00e676', isLight: false },
+            { id: 'nord', name: 'Nord', desc: 'Palette artica nordica', bg: '#2e3440', accent: '#88c0d0', isLight: false },
+            { id: 'dracula', name: 'Dracula', desc: 'Viola & verde fluo', bg: '#282a36', accent: '#bd93f9', isLight: false },
+            { id: 'gruvbox-dark', name: 'Gruvbox Dark', desc: 'Toni caldi retro', bg: '#282828', accent: '#fabd2f', isLight: false },
+            { id: 'solarized-dark', name: 'Solarized Dark', desc: 'Petrolio & ciano', bg: '#002b36', accent: '#2aa198', isLight: false }
+        ];
+
+        let memoryFallbackTheme = 'obsidian';
+
+        function readSavedTheme() {
+            try {
+                const stored = localStorage.getItem(PORTAL_KEYS.portalTheme);
+                if (stored && LINUX_THEMES.some((t) => t.id === stored)) {
+                    return stored;
+                }
+            } catch {}
+            return memoryFallbackTheme;
+        }
+
+        function writeSavedTheme(themeId) {
+            memoryFallbackTheme = themeId;
+            try {
+                localStorage.setItem(PORTAL_KEYS.portalTheme, themeId);
+            } catch {}
+        }
+
+        function applyLinuxTheme(themeId, persist = true) {
+            const theme = LINUX_THEMES.find((t) => t.id === themeId) || LINUX_THEMES[0];
+            const htmlEl = document.documentElement;
+            htmlEl.setAttribute('data-theme', theme.id);
+
+            if (theme.isLight) {
+                htmlEl.classList.remove('dark');
+                htmlEl.style.colorScheme = 'light';
+            } else {
+                htmlEl.classList.add('dark');
+                htmlEl.style.colorScheme = 'dark';
+            }
+
+            if (persist) {
+                writeSavedTheme(theme.id);
+            }
+
+            const swatchEl = document.getElementById('theme-active-swatch');
+            const labelEl = document.getElementById('theme-active-label');
+            if (swatchEl) {
+                swatchEl.style.background = `linear-gradient(135deg, ${theme.bg} 50%, ${theme.accent} 50%)`;
+            }
+            if (labelEl) {
+                labelEl.textContent = theme.name;
+            }
+
+            renderThemeOptions(theme.id);
+        }
+
+        function renderThemeOptions(activeId) {
+            const listEl = document.getElementById('theme-options-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = LINUX_THEMES.map((t) => {
+                const isActive = t.id === activeId;
+                const rowClass = isActive
+                    ? 'w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 bg-emerald-600/20 border border-emerald-500/40 font-semibold text-white transition'
+                    : 'w-full text-left rounded-xl px-2.5 py-2 flex items-center justify-between gap-2.5 hover:bg-surfaceLight border border-transparent text-slate-200 transition';
+                return `
+                    <button type="button" onclick="selectLinuxTheme('${t.id}')" class="${rowClass}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="h-4 w-4 rounded-full border border-white/25 shrink-0" style="background: linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%);"></span>
+                            <div class="min-w-0">
+                                <div class="text-xs leading-tight truncate">${t.name}</div>
+                                <div class="text-[10px] text-slate-400 font-normal truncate">${t.desc}</div>
+                            </div>
+                        </div>
+                        ${isActive ? '<span class="text-xs text-emerald-400 font-bold shrink-0">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleThemeMenu(event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('theme-menu-dropdown');
+            const btn = document.getElementById('theme-menu-btn');
+            if (!dropdown || !btn) return;
+            const willOpen = dropdown.classList.contains('hidden');
+            dropdown.classList.toggle('hidden', !willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        }
+
+        function closeThemeMenu() {
+            const dropdown = document.getElementById('theme-menu-dropdown');
+            const btn = document.getElementById('theme-menu-btn');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function selectLinuxTheme(themeId) {
+            applyLinuxTheme(themeId, true);
+            closeThemeMenu();
+        }
+
+        document.addEventListener('click', (event) => {
+            const container = document.getElementById('theme-switcher-container');
+            if (container && !container.contains(event.target)) {
+                closeThemeMenu();
+            }
+        });
 
         function writeCookie(key, value, maxAgeSeconds = 31536000) {
             try {
@@ -2646,6 +3212,9 @@
 
         // Sincronizzazione in tempo reale tra schede del portale (../index.html <-> courses/cla.html)
         window.addEventListener('storage', (event) => {
+            if (event.key === PORTAL_KEYS.portalTheme) {
+                applyLinuxTheme(readSavedTheme(), false);
+            }
             if (!event.key || Object.values(PORTAL_KEYS).includes(event.key)) {
                 populateTtsVoices();
                 refreshAiKeyUiState();
@@ -2668,6 +3237,7 @@
         // 3. LOGICA APPLICATIVA ORIGINALE DI CLA.HTML (SCHEMA + QUIZ ADATTIVO)
         // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
+            applyLinuxTheme(readSavedTheme(), false);
             populateTtsVoices();
             refreshAiKeyUiState();
 
@@ -2691,8 +3261,17 @@
                 stopPageAudio();
                 schemaView.classList.remove('hidden');
                 quizView.classList.add('hidden');
-                btnViewSchema.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-lg shadow-amber-950/60 flex items-center gap-2';
-                btnViewQuiz.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-slate-900 text-slate-200 border border-slate-700 hover:bg-slate-800 hover:text-white flex items-center gap-2';
+                btnViewSchema.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-lg flex items-center gap-2';
+                btnViewQuiz.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-surface text-slate-200 border border-borderDark hover:bg-surfaceLight flex items-center gap-2';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function showQuiz() {
+                stopPageAudio();
+                schemaView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                btnViewQuiz.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-amber-500 text-slate-950 shadow-lg flex items-center gap-2';
+                btnViewSchema.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-surface text-slate-200 border border-borderDark hover:bg-surfaceLight flex items-center gap-2';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
@@ -2765,7 +3344,7 @@
                         if (b.getAttribute('data-filter') === 'traps') {
                             b.className = 'filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-amber-950/60 text-amber-300 border border-amber-800/60 hover:bg-amber-900/60';
                         } else {
-                            b.className = 'filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800 hover:text-white';
+                            b.className = 'filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-surface text-slate-300 border border-borderDark hover:bg-surfaceLight';
                         }
                     });
 
@@ -3522,13 +4101,13 @@
                         lockedCount++;
                         cb.disabled = true;
                         cb.checked = false;
-                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/40 border border-slate-800/50 opacity-45 cursor-not-allowed transition-all';
+                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/40 border border-borderDark opacity-45 cursor-not-allowed transition-all';
                     } else {
                         cb.disabled = false;
                         if (autoCheckNewlyUnlocked && wasDisabled) {
                             cb.checked = true;
                         }
-                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700 transition-all';
+                        item.className = 'topic-item flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian border border-borderDark cursor-pointer transition-all';
                     }
                 });
 
@@ -3778,7 +4357,7 @@ Rules:
                 }
 
                 mistakesList.innerHTML = mistakes.map((m, idx) => `
-                    <div class="p-4 rounded-2xl bg-slate-950 border border-rose-900/40 space-y-2">
+                    <div class="p-4 rounded-2xl bg-obsidian border border-rose-900/40 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-rose-400">Errore #${idx + 1} • ${m.topic}</span>
                         </div>
@@ -3791,7 +4370,7 @@ Rules:
                                 Corretta: <strong>${m.correct}</strong>
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">
+                        <p class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-borderDark">
                             ${m.explanation}
                         </p>
                     </div>
@@ -3823,9 +4402,9 @@ Rules:
                     const letter = String.fromCharCode(65 + i);
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/60 hover:bg-slate-800/70 transition-all flex items-center gap-3 text-sm sm:text-base font-medium text-slate-200';
+                    btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-obsidian border border-borderDark hover:bg-surfaceLight transition-all flex items-center gap-3 text-sm sm:text-base font-medium text-slate-200';
                     btn.innerHTML = `
-                        <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">${letter}</span>
+                        <span class="w-7 h-7 rounded-lg bg-surface border border-borderDark flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">${letter}</span>
                         <span>${opt}</span>
                     `;
                     btn.addEventListener('click', () => handleAnswer(opt, btn));
@@ -3850,7 +4429,7 @@ Rules:
                     } else if (b === clickedBtn && !isCorrect) {
                         b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-rose-950/60 border border-rose-500 text-rose-200 flex items-center gap-3 text-sm sm:text-base font-semibold';
                     } else {
-                        b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-slate-950/50 border border-slate-800/60 text-slate-500 flex items-center gap-3 text-sm sm:text-base opacity-60';
+                        b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-obsidian/50 border border-borderDark text-slate-500 flex items-center gap-3 text-sm sm:text-base opacity-60';
                     }
                 });
 
