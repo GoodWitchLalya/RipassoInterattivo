@@ -15,7 +15,7 @@ Versione 2.2
 *12 Lezioni disponibili*
 
 ## (LOG) Logica e Teoria dell'Argomentazione
-*0 Lezioni disponibili*
+*6 Moduli disponibili*
 
 ## (MKT) Foundations of Marketing
 *In preparazione*
